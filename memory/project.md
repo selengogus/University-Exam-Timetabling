@@ -49,8 +49,8 @@ Compare both greedy variants on the same instances. Record validity, completion 
 
 ## Implementation and next milestone
 
-The in-memory implementation is in `timetabling.py`. Run the correctness checks with `python3 -B -m unittest -v`. The four-exam example scores 2 with penalty-based slot selection and 4 with the earliest-slot baseline. The next milestone is to add a feasible instance where greedy gets stuck and run the paired comparison on larger instances.
+The in-memory implementation is in `timetabling.py`. Run the correctness checks with `python3 -B -m unittest discover -s tests -v`. The four-exam example scores 2 with penalty-based slot selection and 4 with the earliest-slot baseline. The next milestone is to add a feasible instance where greedy gets stuck and run the paired comparison on larger instances.
 
 ## AI usage
 
-ChatGPT compared scope options, explained the search formulation and edge cases, helped specify the successive-gap objective and greedy tie-breaks, worked through the four-exam example, and consolidated the README and these notes. ChatGPT implemented the Python conflict matrix, timetable validator, scorer, greedy constructor, earliest-slot baseline, and unit tests.
+INF444 requires the final report to identify the AI tools used and describe their contributions. See `INF444_Projet.pdf`, p. 2, §5.

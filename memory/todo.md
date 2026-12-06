@@ -1,0 +1,50 @@
+# Project checklist
+
+Use this checklist to track deliverables. The [team responsibilities](team-responsibilities.md) describe what each workstream hands off.
+
+## 1. Muhammed Ali Karslı — Problem model and greedy construction
+
+- [x] Define the fixed-slot problem, assumptions, inputs, outputs, and hard and soft constraints.
+- [x] Describe the partial assignment state, initial state, legal actions, transition, and goal test.
+- [x] Build the weighted conflict matrix from student registrations.
+- [x] Implement timetable validation and the successive-gap scorer.
+- [x] Implement greedy exam selection, penalty-based slot selection, and the earliest-slot baseline.
+- [x] Test conflict counts, invalid schedules, successive-gap scoring, and the worked four-exam example.
+- [ ] Add a feasible instance where greedy gets stuck and verify a complete timetable for it.
+- [ ] Compare both greedy variants on the same larger instances. Record completion rate, penalty for valid schedules, and runtime.
+- [ ] Document the results, time and memory costs, and the limitations of the greedy approach.
+
+## 2. Ayşe Selen Göğüş — Backtracking with MRV and forward checking
+
+- [ ] Represent partial assignments and the legal slots remaining for each unassigned exam.
+- [ ] Implement MRV selection, forward checking after each assignment, and domain restoration on backtracking.
+- [ ] Return a complete timetable or a clear search outcome. Distinguish exhausted search from budget expiry if a limit is used.
+- [ ] Validate returned timetables with the shared validator. Test a feasible instance, an infeasible instance, and a case that requires undoing a branch.
+- [ ] Prepare a short search trace showing MRV, domain pruning, and a backtrack.
+- [ ] Measure runtime and explored nodes or backtracks on agreed instances. Document the results and explain the search limits.
+
+## 3. Resul Sanberk Kalko — Simulated annealing
+
+- [ ] Accept a valid starting timetable and define a neighborhood that preserves feasibility.
+- [ ] Use the shared scorer to evaluate moves. Implement and explain the temperature-dependent acceptance rule.
+- [ ] Set the cooling schedule and stopping rule. Record the random seed and retain the best valid timetable seen.
+- [ ] Verify that candidate moves preserve constraints and that the returned best timetable passes validation.
+- [ ] Run multiple seeds from the same starting timetable. Record starting and best penalties, runtime, and score history.
+- [ ] Document the chosen settings, observed variability, and limitations of the neighborhood.
+
+## 4. Kylian Gousselot — Interactive visualization
+
+- [ ] Build a timetable view that shows a selected instance, its slots, and assigned exams.
+- [ ] Let the user inspect an exam's conflicts. Show timetable validity and display the penalty for complete, valid schedules.
+- [ ] Agree on trace data with the relevant solver owner and let users step through at least one algorithm on a small example.
+- [ ] Show what each step changes, including the selected exam, eligible slots, and chosen assignment for a construction trace.
+- [ ] Verify the demo against a worked example and document how to run it.
+- [ ] Prepare a short demonstration sequence for the French presentation.
+
+## Whole team — Integration and submission
+
+- [ ] Agree on a shared instance format, timetable representation, and solver outcomes. Use the same validator and scorer across workstreams.
+- [ ] Agree on the experiment instances, budgets, and metrics. Document the source and version of any external data.
+- [ ] Run the components together on a common example and verify that solver results, scores, and the demo agree.
+- [ ] Consolidate the results and limitations in the final report of at most five pages. Include the required AI usage documentation.
+- [ ] Rehearse the 10–12 minute French presentation and interactive demo. Every member should be able to explain the full project.
