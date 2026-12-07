@@ -4,7 +4,7 @@
 
 University examination timetabling can include exam periods, rooms, capacities, durations, and institutional rules. Our simplified model uses a fixed ordered set of slots numbered 1 through k. Every exam lasts one slot and can initially use any slot. Room allocation, capacity, and calendar rules are outside the model.
 
-- **Input** is the exam identifiers, each student's exam registrations, and k. A proposed shared representation is an exam ID list, a collection of per-student exam ID lists, and the slot count. This is a proposal for team review.
+- **Input** is the exam identifiers, each student's exam registrations, and k. A proposed shared representation is an exam ID list, a collection of per-student exam ID lists, and the slot count. See the [shared data proposal](integration.md) for the worked input, timetable, and solver outcomes. Team approval is pending.
 - **Output** is a mapping from exam ID to slot. Every exam must appear exactly once in a complete timetable.
 - **Conflict matrix** entry c(i,j) counts students enrolled in both distinct exams. Count each unordered pair once per student, mirror the counts, and set the diagonal to zero. Keep the original registrations for scoring.
 - **Hard constraints** (*contraintes dures*) require every exam to use a valid slot and every pair with c(i,j) > 0 to use different slots.
@@ -34,7 +34,7 @@ A greedy failure is inconclusive about instance feasibility. For a baseline, kee
 | One student with one exam | The registration contributes zero penalty. |
 | One student with exams in slots 1, 3, and 5 | The two successive gaps contribute a total of 1. |
 | One student with three exams and only two slots | No valid timetable exists. The constructor reports that it got stuck. |
-| A feasible instance where greedy gets stuck | A verified complete timetable demonstrates the limit of the greedy choices. A concrete fixture remains to be selected. |
+| A feasible instance where greedy gets stuck | A verified complete timetable demonstrates the limit of the greedy choices. The seven-exam regression test includes a valid witness. |
 
 Compare both greedy variants on the same instances. Record validity, completion rate, score for valid timetables, and runtime. For score comparisons, report instances where both methods finish and record failures separately.
 
@@ -49,8 +49,8 @@ Compare both greedy variants on the same instances. Record validity, completion 
 
 ## Implementation and next milestone
 
-The in-memory implementation is in `timetabling.py`. Run the correctness checks with `python3 -B -m unittest discover -s tests -v`. The four-exam example scores 2 with penalty-based slot selection and 4 with the earliest-slot baseline. The next milestone is to add a feasible instance where greedy gets stuck and run the paired comparison on larger instances.
+The in-memory implementation is in `src/timetabling.py`. Run the correctness checks with `python3 -B -m unittest discover -s tests -v`. The four-exam example scores 2 with penalty-based slot selection and 4 with the earliest-slot baseline. See the [greedy comparison](greedy-experiments.md) for the synthetic benchmark and results.
 
 ## AI usage
 
-INF444 requires the final report to identify the AI tools used and describe their contributions. See `INF444_Projet.pdf`, p. 2, §5.
+INF444 requires the final report to identify the AI tools used and describe their contributions. Each team member writes their own entries in the [human-only AI usage record](ai-usage.md). See `INF444_Projet.pdf`, p. 2, §5.

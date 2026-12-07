@@ -1,7 +1,7 @@
 import unittest
 
-from timetabling import Problem, conflict_matrix, greedy_timetable, is_valid_timetable
-from timetabling import timetable_penalty
+from src.timetabling import Problem, conflict_matrix, greedy_timetable, is_valid_timetable
+from src.timetabling import timetable_penalty
 
 
 class TimetablingTests(unittest.TestCase):
@@ -36,6 +36,18 @@ class TimetablingTests(unittest.TestCase):
     def test_infeasible_triangle(self):
         problem = Problem(tuple("ABC"), (("A", "B", "C"),), 2)
         self.assertIsNone(greedy_timetable(problem))
+
+    def test_greedy_dead_end_on_feasible_instance(self):
+        registrations = tuple(
+            tuple(pair) for pair in ("AC", "AE", "AF", "BC", "BD", "BG", "CD", "EF", "EG", "FG")
+        )
+        problem = Problem(tuple("ABCDEFG"), registrations, 3)
+        known_timetable = {"A": 1, "B": 2, "C": 3, "D": 1, "E": 2, "F": 3, "G": 1}
+
+        self.assertTrue(is_valid_timetable(problem, known_timetable))
+        for minimize_penalty in (False, True):
+            with self.subTest(minimize_penalty=minimize_penalty):
+                self.assertIsNone(greedy_timetable(problem, minimize_penalty=minimize_penalty))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1em
+
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+
+% Keep the complete report within five pages, including references.
+% Replace the bracketed prompts with the team's verified results.
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries University Exam Timetabling\par}
+  \smallskip
+  Université Galatasaray --- INF444 Intelligence Artificielle\par
+  Muhammed Ali Karslı (22401995) \quad Ayşe Selen Göğüş (23401063)\par
+  Kylian Gousselot (86401118) \quad Resul Sanberk Kalko (23401068)\par
+  16 décembre 2026
+\end{center}
+
+\section{Compréhension et analyse du problème choisi}
+Le problème consiste à fixer l'heure et le lieu de chaque examen universitaire de façon à ce que tous les étudiants puissent passer les examens auxquels ils sont inscrits. Chaque examen a une durée donnée et se déroule dans une salle. Les inscriptions sont connues à l'avance. Le nombre de salles et le nombre de créneaux disponibles sont fixés par l'établissement. Il faut donc répartir les examens entre les ressources disponibles. La difficulté vient des nombreuses inscriptions communes et de la possibilité de conflits d'horaire ou de salle. Il est également souhaitable de répartir les examens de chaque étudiant dans le temps et d'éviter qu'il en passe deux d'affilée sans pause.
+
+\section{Formulation et abstraction du problème}
+En pratique, un examen peut être réparti entre plusieurs salles et sa durée peut varier d'un examen à l'autre. Les examens peuvent avoir lieu à différentes heures sur six jours de la semaine. Pour étudier le problème, nous retenons la version simplifiée suivante.
+
+\begin{enumerate}
+  \item Chaque examen occupe un seul créneau dans une liste ordonnée de \(k\) créneaux, avec \(k\geq 1\). Cette liste peut représenter les horaires des six jours dans l'ordre chronologique. À durée uniforme des créneaux, tous les examens ont la même durée dans le modèle. On pourrait, par exemple, supposer que les créneaux dont le numéro est divisible par trois durent deux fois plus longtemps. Cette convention permettrait de représenter certaines différences de durée avec une précision limitée.
+  \item Un étudiant peut passer au plus un examen à la fois.
+  \item Une salle peut accueillir au plus un examen par créneau.
+  \item Nous supposons que le nombre de salles et leur capacité sont suffisants. Cette hypothèse simplifie le modèle. Elle ne représente que partiellement la répartition des étudiants lorsqu'un même examen occupe plusieurs salles. Une extension possible consisterait à limiter le nombre d'examens simultanés par créneau. La version simplifiée conserve ainsi une représentation sommaire des ressources.
+\end{enumerate}
+
+L'entrée \(C_{ij}\) de la matrice de conflits donne le nombre d'étudiants inscrits aux deux examens \(i\) et \(j\). Si cette valeur est positive, les deux examens doivent être affectés à des créneaux différents. Cette condition correspond à une coloration du graphe de conflits \cite[§~6.1.1]{aima}.
+
+Par exemple, quatre étudiants sont inscrits respectivement aux paires \((A,B)\), \((A,B)\), \((B,C)\) et \((C,D)\). On obtient la matrice suivante.
+\[
+C =
+\begin{array}{c|rrrr}
+  & A & B & C & D \\
+  \hline
+  A & 0 & 2 & 0 & 0 \\
+  B & 2 & 0 & 1 & 0 \\
+  C & 0 & 1 & 0 & 1 \\
+  D & 0 & 0 & 1 & 0
+\end{array}
+\]
+Ainsi, \(A\) et \(B\) doivent être séparés, tandis que \(A\) et \(C\) peuvent partager un créneau.
+
+L'état initial est une affectation vide. Chaque action place un examen encore non affecté dans un créneau admissible et produit une nouvelle affectation partielle. Le test de but vérifie que tous les examens occupent un créneau valide et qu'aucun étudiant ne passe deux examens simultanément \cite{search-formulation}.
+
+\paragraph{Fonction objectif.}
+Pour départager les emplois du temps qui satisfont le test de but, nous pénalisons les intervalles courts entre les examens successifs de chaque étudiant. Il s'agit d'une contrainte souple qui sert à évaluer la qualité d'un emploi du temps. La minimisation de cette pénalité suit le cadre d'optimisation présenté en cours \cite{local-search}.
+
+Pour l'étudiant \(s\), notons \(m_s\) son nombre d'examens et \(g_{s,j}\) le nombre de créneaux libres entre son \(j\)\textsuperscript{e} et son \((j+1)\)\textsuperscript{e} examen dans l'ordre chronologique. Nous minimisons la pénalité totale suivante sur les emplois du temps valides.
+\[
+  P = \sum_s \sum_{j=1}^{m_s-1} 2^{-g_{s,j}}
+\]
+Un intervalle sans créneau libre coûte 1. Chaque créneau libre supplémentaire divise cette pénalité par deux. Le premier créneau libre entraîne donc la plus forte baisse. Les étudiants inscrits à moins de deux examens ne contribuent pas à la somme.
+
+\section{Sélection et justification des techniques d'IA}
+\placeholder{Décrire les méthodes effectivement intégrées et justifier leur rôle. Pour la méthode gloutonne, expliquer le choix de l'examen, le choix du créneau et les règles de départage.}
+
+...
+
+(Partie de Mali)
+La méthode gloutonne choisit d'abord l'examen qui dispose du plus petit nombre de créneaux admissibles. En donnant la priorité aux examens qui ont le moins de possibilités, elle cherche à placer tous les examens. En cas d'égalité, elle choisit l'examen qui a le plus de voisins de conflit encore non affectés. Si l'égalité persiste, elle suit l'ordre lexicographique des identifiants.
+
+Cette règle reprend l'heuristique MRV (\emph{Minimum Remaining Values}) présentée en cours \cite{informed-search,csp}. Elle ne garantit pas de trouver un emploi du temps complet. Les deux variantes utilisent la même règle de choix de l'examen. La première prend le premier créneau admissible. La seconde choisit le créneau qui augmente le moins la pénalité de l'affectation partielle. En cas d'égalité, elle prend le créneau le plus tôt.
+
+\section{Implémentation et exactitude}
+\placeholder{Présenter le validateur, le calcul du score et les principaux tests. Inclure un exemple où la méthode gloutonne se bloque alors qu'un emploi du temps valide existe.}
+
+...
+
+(Partie de Mali)
+Le validateur vérifie que chaque examen occupe un créneau admissible et qu'aucun étudiant ne passe deux examens dans le même créneau. Des tests indépendants vérifient aussi le calcul de la pénalité et le comportement de l'algorithme sur de petites instances. Par exemple, dans un test à sept examens et trois créneaux, le validateur accepte l'affectation \(A,D,G\to 1\), \(B,E\to 2\) et \(C,F\to 3\). Les deux variantes gloutonnes se bloquent sur cette même instance.
+
+\section{Visualisation et interaction}
+\placeholder{Décrire une interaction concrète et préciser ce qu'elle permet de comprendre sur les conflits, les décisions de l'algorithme ou la qualité de la solution.}
+
+\section{Évaluation expérimentale et discussion}
+\placeholder{Décrire les instances, les paramètres et le protocole. Indiquer le nombre de solutions valides, le nombre d'instances résolues par les deux méthodes et la population utilisée pour calculer les scores moyens.}
+
+...
+(Partie de Mali)
+Nous avons comparé les deux variantes sur 60 instances synthétiques dont la faisabilité a été vérifiée. Parmi les instances résolues par les deux méthodes, la règle guidée par la pénalité a réduit le score moyen dans les trois configurations, avec un temps médian plus élevé. Pour les instances de 50 examens, elle a trouvé un emploi du temps valide dans 7 cas sur 20, contre 11 sur 20 pour la règle du premier créneau. La comparaison des pénalités dans cette configuration repose sur les cinq instances résolues par les deux méthodes.
+Le calcul supplémentaire provient de l’évaluation des créneaux candidats pour chaque examen sélectionné. En mémoire, l’implémentation conserve notamment une matrice de conflits dense, qui occupe \(O(n^2)\) pour n examens. Comme le nombre de créneaux et les inscriptions varient aussi entre les configurations, l’expérience ne permet pas d’isoler l’effet du seul nombre d’examens.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+Examens & Créneaux & Valides A / B & Communes & Pénalité moy. A / B & Temps médian A / B (ms) \\
+\midrule
+20  & 4 & 19 / 19 & 19 & 75,14 / 74,75   & 0,58 / 1,03 \\
+50  & 6 & 11 / 7  & 5  & 142,21 / 130,30 & 3,13 / 3,99 \\
+100 & 8 & 20 / 20 & 20 & 290,26 / 196,69 & 13,53 / 18,87 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chaque ligne représente 20 instances synthétiques. A désigne le choix du premier créneau admissible et B le choix guidé par la pénalité. Les pénalités moyennes portent sur les instances pour lesquelles les deux variantes ont obtenu un emploi du temps valide. Les temps médians, mesurés avant la simplification du code, incluent tous les essais, y compris ceux qui se sont bloqués.
+
+\placeholder{Interpréter les résultats. Expliquer les compromis entre qualité, taux de réussite et temps. Donner les coûts en temps et en mémoire, et préciser les limites des instances synthétiques.}
+
+\section*{Utilisation d'outils d'IA}
+\placeholder{À remplir par les membres de l'équipe à partir de leur registre. Indiquer les outils, leurs contributions et les vérifications effectuées.}
+
+\renewcommand{\refname}{Références}
+\begin{thebibliography}{9}
+\bibitem{search-formulation}
+INF444, \emph{Formalisation des Problèmes \& Recherche Non-Informée},
+\texttt{03-Problemes-de-Recherche.pdf}, p.~7--8 et 15.
+
+\bibitem{informed-search}
+INF444, \emph{Recherche Informée},
+\texttt{04-Recherche-Informee.pdf}, p.~10--14.
+
+\bibitem{local-search}
+INF444, \emph{Recherche Locale},
+\texttt{05-Recherche-Locale.pdf}, p.~9--11.
+
+\bibitem{csp}
+INF444, \emph{Problèmes de Satisfaction de Contraintes},
+\texttt{07-CSP.pdf}, p.~3--4, 11 et 19--20.
+
+\bibitem{aima}
+S. Russell et P. Norvig, \emph{Artificial Intelligence: A Modern Approach},
+4\textsuperscript{e} éd., Pearson, 2021, §~6.1.1.
+\end{thebibliography}
+
+\end{document}

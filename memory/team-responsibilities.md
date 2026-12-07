@@ -10,7 +10,7 @@ The project assigns exams to a fixed set of ordered time slots. Each exam uses o
 - Implement greedy construction. Select the exam with the fewest legal slots and compare penalty-based slot selection with the earliest legal slot baseline.
 - Test the matrix, validator, scorer, and constructor on small examples. Record the results and explain when greedy construction can get stuck.
 
-**Handoff:** The problem model, Python implementation in [timetabling.py](../timetabling.py), worked examples, and test results.
+**Handoff:** The problem model, Python implementation in [timetabling.py](../src/timetabling.py), worked examples, and test results.
 
 ## 2. Ayşe Selen Göğüş — Backtracking with MRV and forward checking
 
@@ -41,4 +41,4 @@ The project assigns exams to a fixed set of ordered time slots. Each exam uses o
 
 ## Integration
 
-The current reference implementation uses exam IDs, per-student lists of exam IDs, and a slot count. A complete timetable maps each exam ID to a slot numbered from 1 to the slot count. Confirm this format as a team before coupling the components. Use the same validator and scorer when comparing outputs. Agree on trace fields only for the algorithm shown in the demo.
+See the [integration example](integration.md) for the proposed shared input, timetable format, outcome labels, and handoff checks. The team still needs to confirm the format. Each member is responsible for documenting their own AI use in the [human-only record](ai-usage.md).

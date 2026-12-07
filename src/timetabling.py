@@ -11,59 +11,91 @@ class Problem:
     slot_count: int
 
     def __post_init__(self):
+        """Check the problem inputs."""
         exam_ids = set(self.exams)
         if self.slot_count < 1:
             raise ValueError("At least one slot is required.")
         if len(exam_ids) != len(self.exams):
             raise ValueError("Exam identifiers must be unique.")
         for registration in self.registrations:
-            if not set(registration) <= exam_ids:
-                raise ValueError("Registration contains an unknown exam.")
+            for exam in registration:
+                if exam not in exam_ids:
+                    raise ValueError("Registration contains an unknown exam.")
 
 
 def conflict_matrix(problem: Problem) -> dict[str, dict[str, int]]:
-    matrix = {exam: dict.fromkeys(problem.exams, 0) for exam in problem.exams}
+    """Count the students shared by each exam pair."""
+    matrix = {}
+    for exam in problem.exams:
+        matrix[exam] = dict.fromkeys(problem.exams, 0)
+
     for registration in problem.registrations:
-        for first, second in combinations(set(registration), 2):
+        unique_exams = set(registration)
+        for first, second in combinations(unique_exams, 2):
             matrix[first][second] += 1
             matrix[second][first] += 1
     return matrix
 
 
 def is_valid_timetable(problem: Problem, timetable: dict[str, int]) -> bool:
-    if timetable.keys() != set(problem.exams):
+    """Check that all exams are placed without student clashes."""
+    if set(timetable) != set(problem.exams):
         return False
-    if any(type(slot) is not int or not 1 <= slot <= problem.slot_count
-           for slot in timetable.values()):
-        return False
-    return all(
-        len({timetable[exam] for exam in registration}) == len(set(registration))
-        for registration in problem.registrations
-    )
+
+    for slot in timetable.values():
+        if type(slot) is not int or not 1 <= slot <= problem.slot_count:
+            return False
+
+    for registration in problem.registrations:
+        occupied_slots = set()
+        for exam in set(registration):
+            slot = timetable[exam]
+            if slot in occupied_slots:
+                return False
+            occupied_slots.add(slot)
+    return True
 
 
 def _registration_penalty(registration, timetable):
-    slots = sorted(timetable[exam] for exam in registration if exam in timetable)
-    return sum(2.0 ** (first - second + 1)
-               for first, second in zip(slots, slots[1:]))
+    """Score the gaps between one student's placed exams."""
+    slots = []
+    for exam in registration:
+        if exam in timetable:
+            slots.append(timetable[exam])
+    slots.sort()
+
+    penalty = 0.0
+    for index in range(1, len(slots)):
+        gap = slots[index] - slots[index - 1] - 1
+        penalty += 2.0 ** (-gap)
+    return penalty
 
 
 def timetable_penalty(problem: Problem, timetable: dict[str, int]) -> float:
+    """Score a complete, valid timetable."""
     if not is_valid_timetable(problem, timetable):
         raise ValueError("A complete, clash-free timetable is required.")
-    return sum((_registration_penalty(set(row), timetable)
-                for row in problem.registrations), 0.0)
+
+    penalty = 0.0
+    for registration in problem.registrations:
+        penalty += _registration_penalty(set(registration), timetable)
+    return penalty
 
 
 def greedy_timetable(
     problem: Problem, *, minimize_penalty: bool = True
 ) -> dict[str, int] | None:
-    """Return a complete timetable, or None if the greedy choices reach a dead end."""
-    neighbors = {
-        exam: {other for other, weight in row.items() if weight}
-        for exam, row in conflict_matrix(problem).items()
-    }
-    students_by_exam = {exam: [] for exam in problem.exams}
+    """Place exams one at a time, or return None at a dead end."""
+    neighbors = {}
+    for exam, row in conflict_matrix(problem).items():
+        neighbors[exam] = set()
+        for other, weight in row.items():
+            if weight > 0:
+                neighbors[exam].add(other)
+
+    students_by_exam = {}
+    for exam in problem.exams:
+        students_by_exam[exam] = []
     for row in problem.registrations:
         registration = set(row)
         for exam in registration:
@@ -73,28 +105,48 @@ def greedy_timetable(
     remaining = set(problem.exams)
     slots = range(1, problem.slot_count + 1)
     while remaining:
-        legal = {}
+        selected_exam = None
+        selected_priority = None
+        selected_slots = []
         for exam in remaining:
-            blocked = {timetable[other] for other in neighbors[exam] if other in timetable}
-            legal[exam] = [slot for slot in slots if slot not in blocked]
-            if not legal[exam]:
+            blocked_slots = set()
+            unplaced_neighbors = 0
+            for neighbor in neighbors[exam]:
+                if neighbor in timetable:
+                    blocked_slots.add(timetable[neighbor])
+                else:
+                    unplaced_neighbors += 1
+
+            legal_slots = []
+            for slot in slots:
+                if slot not in blocked_slots:
+                    legal_slots.append(slot)
+            if not legal_slots:
                 return None
 
-        exam = min(remaining, key=lambda exam: (
-            len(legal[exam]), -len(neighbors[exam] & remaining), exam
-        ))
-        slot = legal[exam][0]
-        if minimize_penalty:
-            # The old penalty is constant across candidate slots.
-            def candidate_penalty(candidate_slot: int) -> float:
-                candidate = {**timetable, exam: candidate_slot}
-                return sum(
-                    _registration_penalty(row, candidate)
-                    for row in students_by_exam[exam]
-                )
+            # Prefer fewer legal slots, more unplaced neighbors, then lower exam ID.
+            priority = (len(legal_slots), -unplaced_neighbors, exam)
+            if selected_priority is None or priority < selected_priority:
+                selected_exam = exam
+                selected_priority = priority
+                selected_slots = legal_slots
 
-            slot = min(legal[exam], key=candidate_penalty)
-        timetable[exam] = slot
-        remaining.remove(exam)
+        selected_slot = selected_slots[0]
+        if minimize_penalty:
+            lowest_penalty = float("inf")
+            for slot in selected_slots:
+                candidate = timetable.copy()
+                candidate[selected_exam] = slot
+
+                # Only the students taking this exam can change the score.
+                penalty = 0.0
+                for registration in students_by_exam[selected_exam]:
+                    penalty += _registration_penalty(registration, candidate)
+                if penalty < lowest_penalty:
+                    lowest_penalty = penalty
+                    selected_slot = slot
+
+        timetable[selected_exam] = selected_slot
+        remaining.remove(selected_exam)
 
     return timetable

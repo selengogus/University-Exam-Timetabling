@@ -10,9 +10,9 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 - [x] Implement timetable validation and the successive-gap scorer.
 - [x] Implement greedy exam selection, penalty-based slot selection, and the earliest-slot baseline.
 - [x] Test conflict counts, invalid schedules, successive-gap scoring, and the worked four-exam example.
-- [ ] Add a feasible instance where greedy gets stuck and verify a complete timetable for it.
-- [ ] Compare both greedy variants on the same larger instances. Record completion rate, penalty for valid schedules, and runtime.
-- [ ] Document the results, time and memory costs, and the limitations of the greedy approach.
+- [x] Add a feasible instance where greedy gets stuck and verify a complete timetable for it.
+- [x] Compare both greedy variants on the same larger instances. Record completion rate, penalty for valid schedules, and runtime.
+- [x] Document the results, time and memory costs, and the limitations of the greedy approach.
 
 ## 2. Ayşe Selen Göğüş — Backtracking with MRV and forward checking
 
@@ -43,8 +43,11 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 
 ## Whole team — Integration and submission
 
-- [ ] Agree on a shared instance format, timetable representation, and solver outcomes. Use the same validator and scorer across workstreams.
+- [x] Draft a shared integration example using the existing greedy implementation.
+
+- [ ] Review and approve the [shared data proposal](integration.md) for instance input, timetable output, and solver outcomes. Use the same validator and scorer across workstreams.
 - [ ] Agree on the experiment instances, budgets, and metrics. Document the source and version of any external data.
 - [ ] Run the components together on a common example and verify that solver results, scores, and the demo agree.
-- [ ] Consolidate the results and limitations in the final report of at most five pages. Include the required AI usage documentation.
+- [ ] Each team member completes their own entries in the [human-only AI usage record](ai-usage.md).
+- [ ] Consolidate the results and limitations in the final report of at most five pages. Include the required AI usage disclosure based on the completed record.
 - [ ] Rehearse the 10–12 minute French presentation and interactive demo. Every member should be able to explain the full project.

@@ -1,0 +1,153 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\usepackage{colortbl}
+\usetheme{Antibes}
+\setbeamertemplate{page number in head/foot}[totalframenumber]
+
+\title{University Exam Timetabling}
+\author{Muhammed Ali Karslı \quad Ayşe Selen Göğüş\\
+        Kylian Gousselot \quad Resul Sanberk Kalko}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Plan}
+  \tableofcontents
+\end{frame}
+
+\section{Modélisation}
+
+\begin{frame}{Matrice de conflits}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.34\textwidth}
+      \centering
+      \small
+      \begin{tabular}{lc}
+        \textbf{Étudiant} & \textbf{Examens} \\
+        \hline
+        1 & A, B \\
+        2 & A, B \\
+        3 & B, C \\
+        4 & C, D
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.07\textwidth}
+      \centering\Large \(\longrightarrow\)
+    \end{column}
+    \begin{column}{0.59\textwidth}
+      \centering
+      \Large
+      \(
+      \begin{array}{c|rrrr}
+          & A & B & C & D \\
+        \hline
+        A & 0 & \alert{2} & 0 & 0 \\
+        B & \alert{2} & 0 & 1 & 0 \\
+        C & 0 & 1 & 0 & 1 \\
+        D & 0 & 0 & 1 & 0
+      \end{array}
+      \)
+    \end{column}
+  \end{columns}
+
+  \vspace{1.2em}
+  \centering
+  \(C_{ij}>0\) \(\Longrightarrow\) \textbf{créneaux différents}
+  \note{Notre modèle fixe le nombre de créneaux et place chaque examen dans un seul créneau. Les salles restent hors de l'algorithme. On construit la matrice à partir des inscriptions. Deux étudiants passent A et B, donc la case vaut deux. Même un seul étudiant en commun suffit à interdire le même créneau.}
+\end{frame}
+
+\section{Méthode gloutonne}
+
+\begin{frame}{Quel créneau pour C ?}
+  \centering
+  B est déjà au créneau 1.
+
+  \vspace{0.9em}
+  \renewcommand{\arraystretch}{2.2}
+  \setlength{\tabcolsep}{0.35em}
+  \begin{tabular}{r|c|c|c|c}
+    & \makebox[1.75cm]{\textbf{Créneau 1}}
+    & \makebox[1.75cm]{\textbf{Créneau 2}}
+    & \makebox[1.75cm]{\textbf{Créneau 3}}
+    & \textbf{Pénalité ajoutée} \\
+    \cline{2-5}
+    \shortstack[r]{Premier créneau\\admissible}
+    & \cellcolor{blue!14}\textbf{B}
+    & \cellcolor{orange!28}\textbf{C}
+    & & \(1\) \\
+    \cline{2-5}
+    \shortstack[r]{Choix par\\pénalité}
+    & \cellcolor{blue!14}\textbf{B}
+    & \cellcolor{green!13}\small Libre
+    & \cellcolor{orange!28}\textbf{C}
+    & \(\mathbf{0{,}5}\) \\
+    \cline{2-5}
+  \end{tabular}
+
+  \vspace{0.8em}
+  \small B et C ont un étudiant en commun.
+  \note{On choisit l'examen qui a le moins de créneaux admissibles. En cas d'égalité, on privilégie le plus grand nombre de voisins encore non placés, puis l'ordre des identifiants. Ici A et C ont deux choix, mais C a encore D comme voisin non placé. C partage un étudiant avec B. Le créneau 1 est donc interdit. La pénalité vaut un sans créneau libre et est divisée par deux pour chaque créneau libre supplémentaire. Elle est calculée sur les examens déjà placés.}
+\end{frame}
+
+\begin{frame}{Deux emplois du temps valides}
+  \centering
+  \renewcommand{\arraystretch}{2.2}
+  \setlength{\tabcolsep}{0.35em}
+  \begin{tabular}{r|c|c|c|c}
+    & \makebox[1.75cm]{\textbf{Créneau 1}}
+    & \makebox[1.75cm]{\textbf{Créneau 2}}
+    & \makebox[1.75cm]{\textbf{Créneau 3}}
+    & \textbf{Pénalité totale} \\
+    \cline{2-5}
+    \shortstack[r]{Premier créneau\\admissible}
+    & \cellcolor{blue!14}\textbf{B, D}
+    & \cellcolor{orange!28}\textbf{A, C}
+    & & \(4\) \\
+    \cline{2-5}
+    \shortstack[r]{Choix par\\pénalité}
+    & \cellcolor{blue!14}\textbf{B, D}
+    & \cellcolor{green!13}\small Libre
+    & \cellcolor{orange!28}\textbf{A, C}
+    & \(\mathbf{2}\) \\
+    \cline{2-5}
+  \end{tabular}
+  \note{Les deux lignes sont valides. Dans la première ligne, les quatre étudiants ont deux examens dans des créneaux consécutifs, soit quatre fois un point. Dans la seconde, chaque étudiant a un créneau de pause, soit quatre fois un demi-point. La fonction objectif additionne les pénalités entre examens successifs de chaque étudiant. Les choix gloutons sont définitifs. Sur un autre exemple de sept examens, les deux variantes se bloquent malgré l'existence d'un emploi du temps valide.}
+\end{frame}
+
+\section{Résultats}
+
+\begin{frame}{Le compromis sur 50 examens}
+  \centering
+  \small 20 instances synthétiques \enspace\textbullet\enspace 6 créneaux
+
+  \vspace{1em}
+  \normalsize
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{lcc}
+    & \textbf{Premier créneau} & \textbf{Choix par pénalité} \\
+    \hline
+    Solutions valides & \(\mathbf{11/20}\) & \(7/20\) \\
+    Pénalité moyenne\textsuperscript{*} & \(142{,}21\) & \(\mathbf{130{,}30}\)
+  \end{tabular}
+
+  \vspace{1em}
+  \footnotesize \textsuperscript{*} Cinq instances résolues par les deux variantes.
+  \note{Au total, nous avons comparé les méthodes sur soixante instances synthétiques. Le choix guidé par la pénalité améliore le score moyen sur les instances communes des trois groupes, avec un temps médian supérieur. Le groupe de cinquante examens rend le compromis visible. Le score baisse sur les cas communs, mais la méthode termine moins souvent. Comme la taille, le nombre de créneaux et les inscriptions varient ensemble, ces résultats ne permettent pas d'isoler l'effet de la taille.}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Questions ?
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Merci pour votre attention !
+\end{frame}
+
+\end{document}
