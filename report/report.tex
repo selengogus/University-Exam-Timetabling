@@ -72,6 +72,13 @@ La méthode gloutonne choisit d'abord l'examen qui dispose du plus petit nombre 
 
 Cette règle reprend l'heuristique MRV (\emph{Minimum Remaining Values}) présentée en cours \cite{informed-search,csp}. Elle ne garantit pas de trouver un emploi du temps complet. Les deux variantes utilisent la même règle de choix de l'examen. La première prend le premier créneau admissible. La seconde choisit le créneau qui augmente le moins la pénalité de l'affectation partielle. En cas d'égalité, elle prend le créneau le plus tôt.
 
+(Partie de Selen)
+La recherche avec retour arrière (\emph{backtracking}) traite le problème comme un problème de satisfaction de contraintes \cite{csp}. Chaque examen non affecté conserve un domaine, c'est-à-dire l'ensemble des créneaux qui lui restent admissibles. Au départ, tous les domaines valent \(\{1,\dots,k\}\), où \emph{k} est le nombre de créneaux disponibles. Le choix de l'examen suit la même règle MRV que la méthode gloutonne, avec les mêmes départages. Les deux méthodes ne diffèrent donc que par la possibilité de revenir sur un choix.
+
+Après chaque affectation, la vérification en avant (\emph{forward checking}) retire le créneau choisi des domaines des voisins de conflit non affectés. Si un domaine devient vide, la branche est abandonnée sans descendre plus loin. Chaque affectation mémorise les créneaux qu'elle a retirés. En cas d'échec, ces créneaux sont restitués exactement avant d'essayer le créneau suivant. Les créneaux sont essayés dans l'ordre croissant. La méthode cherche donc un emploi du temps valide, sans minimiser la pénalité.
+
+Contrairement à la méthode gloutonne, la recherche est complète. Elle renvoie trois issues distinctes. \emph{Résolu} (\emph{solved}) signifie qu'un emploi du temps a été trouvé et accepté par le validateur commun. \emph{Infaisable} (\emph{infeasible}) signifie que tout l'arbre a été exploré sans solution, ce qui prouve qu'aucun emploi du temps valide n'existe. \emph{Limite atteinte} (\emph{limit\_reached}) signifie que le budget de nœuds ou de temps a été épuisé, et la faisabilité reste alors inconnue.
+
 \section{Implémentation et exactitude}
 \placeholder{Présenter le validateur, le calcul du score et les principaux tests. Inclure un exemple où la méthode gloutonne se bloque alors qu'un emploi du temps valide existe.}
 
@@ -79,6 +86,21 @@ Cette règle reprend l'heuristique MRV (\emph{Minimum Remaining Values}) présen
 
 (Partie de Mali)
 Le validateur vérifie que chaque examen occupe un créneau admissible et qu'aucun étudiant ne passe deux examens dans le même créneau. Des tests indépendants vérifient aussi le calcul de la pénalité et le comportement de l'algorithme sur de petites instances. Par exemple, dans un test à sept examens et trois créneaux, le validateur accepte l'affectation \(A,D,G\to 1\), \(B,E\to 2\) et \(C,F\to 3\). Les deux variantes gloutonnes se bloquent sur cette même instance.
+
+(Partie de Selen)
+Sur cette même instance, la recherche avec retour arrière trouve l'affectation valide \(A,D,G\to 1\), \(C,E\to 2\) et \(B,F\to 3\) en 13 nœuds et 6 retours arrière. La trace montre pourquoi la méthode gloutonne échoue. Après \(A\to 1\) et \(C\to 2\), le choix \(B\to 1\) retire le créneau 1 à \(G\). Or \(E\), \(F\) et \(G\) forment un triangle de conflits et \(E,F\) ont déjà perdu le créneau 1 à cause de \(A\). Les trois examens doivent alors se partager deux créneaux, ce qui est impossible. La vérification en avant détecte deux domaines vides pour \(G\), puis la recherche remonte jusqu'à \(B\), annule \(B\to 1\) et réussit avec \(B\to 3\). L'erreur n'apparaît donc que plusieurs affectations après la décision fautive.
+
+Huit tests complètent ceux de la méthode gloutonne. Ils vérifient que la recherche :
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item résout l'exemple à quatre examens sans aucun retour arrière, prouve l'infaisabilité du triangle avec deux créneaux et de quatre examens tous en conflit avec trois créneaux.
+  \item résout l'instance à sept examens sur laquelle la méthode gloutonne se bloque:
+  \begin{itemize}
+    \setlength{\itemsep}{0pt}
+    \item restitue correctement les domaines après un retour arrière, produit une trace conforme à l'exemple ci-dessus (l'instance à 7 examens).
+    \item renvoie << limite atteinte >>, et non << infaisable >>, quand le budget est épuisé.
+  \end{itemize}
+\end{itemize}
 
 \section{Visualisation et interaction}
 \placeholder{Décrire une interaction concrète et préciser ce qu'elle permet de comprendre sur les conflits, les décisions de l'algorithme ou la qualité de la solution.}
@@ -105,6 +127,32 @@ Examens & Créneaux & Valides A / B & Communes & Pénalité moy. A / B & Temps m
 \end{center}
 
 Chaque ligne représente 20 instances synthétiques. A désigne le choix du premier créneau admissible et B le choix guidé par la pénalité. Les pénalités moyennes portent sur les instances pour lesquelles les deux variantes ont obtenu un emploi du temps valide. Les temps médians, mesurés avant la simplification du code, incluent tous les essais, y compris ceux qui se sont bloqués.
+
+(Partie de Selen)
+La recherche avec retour arrière a été exécutée sur les mêmes 60 instances, puis sur ces instances avec un créneau de moins que celui utilisé par le générateur. Dans ce second cas, la faisabilité n'est pas connue à l'avance. Le budget est de 200\,000 nœuds ou 10~s par instance. Un nœud correspond à une affectation essayée. Chaque emploi du temps renvoyé a été accepté par le validateur commun.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+Examens & Créneaux & Résolues & Infais. & Glouton A & Nœuds méd./max & Temps méd./max (ms) & Pén. moy. \\
+\midrule
+20  & 4 & 20 & 0  & 19 & 20 / 24       & 0,20 / 0,37   & 74,67 \\
+50  & 6 & 20 & 0  & 11 & 50 / 1\,271   & 0,67 / 11,54  & 148,89 \\
+100 & 8 & 20 & 0  & 20 & 100 / 100     & 1,56 / 1,75   & 290,26 \\
+20  & 3 & 0  & 20 & 0  & 15 / 21       & 0,07 / 0,13   & --- \\
+50  & 5 & 1  & 19 & 0  & 3\,085 / 16\,165 & 32,23 / 184,92 & 151,62 \\
+100 & 7 & 20 & 0  & 20 & 100 / 100     & 1,59 / 1,76   & 290,26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chaque ligne porte sur 20 instances. « Glouton A » indique le nombre d'instances résolues par la variante gloutonne du premier créneau. Aucune instance n'a atteint la limite. La pénalité moyenne porte sur les instances résolues par la recherche avec retour arrière. Il ne s'agit donc pas une comparaison appariée avec la méthode gloutonne. Les temps proviennent d'une seule exécution locale.
+
+La recherche a résolu les 60 instances faisables, dont les 9 instances de 50 examens sur lesquelles la variante du premier créneau se bloque. Sur la plupart des instances, MRV et la vérification en avant suffisent à atteindre une solution sans aucun retour arrière. Avec un créneau de moins, la recherche a prouvé l'infaisabilité de 39 instances, ce qu'un échec glouton ne permet jamais de conclure. Cette preuve a un coût : pour 50 examens et 5 créneaux, le nombre médian de nœuds passe de 50 à 3\,085. Il faut en effet explorer tout l'arbre pour conclure. Les instances de 100 examens restent résolues sans retour arrière avec 7 créneaux. La difficulté dépend donc surtout de la marge entre le nombre de créneaux et le minimum nécessaire, et non du seul nombre d'examens. Lorsqu'aucun retour arrière n'est nécessaire, la recherche fait exactement les mêmes choix que la variante gloutonne du premier créneau : elle choisit les examens dans le même ordre (MRV) et essaie les créneaux dans l'ordre croissant. Elle obtient donc le même emploi du temps, et la même pénalité moyenne (290,26). Elle garantit la validité mais pas la qualité.
+
+Dans le pire cas, la complexité temporelle est en \(O(k^n)\) nœuds, avec \(n\)le profondeur de l'arbre (le nombre d'examens) et \(k\) les branches par niveau au plus (le nomre des créneaux). La coloration de graphe avec \(k\geq 3\) étant NP-complète, aucune méthode complète n'évite ce coût exponentiel en général. En mémoire, la recherche en profondeur ne conserve qu'une branche : les domaines occupent \(O(nk)\), en plus de la matrice de conflits commune en \(O(n^2)\).
 
 \placeholder{Interpréter les résultats. Expliquer les compromis entre qualité, taux de réussite et temps. Donner les coûts en temps et en mémoire, et préciser les limites des instances synthétiques.}
 

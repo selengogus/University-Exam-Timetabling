@@ -2,6 +2,8 @@
 \usepackage[T1]{fontenc}
 \IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
 \usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,fit}
 \usetheme{Antibes}
 \setbeamertemplate{page number in head/foot}[totalframenumber]
 
@@ -119,6 +121,124 @@
   \note{Les deux lignes sont valides. Dans la première ligne, les quatre étudiants ont deux examens dans des créneaux consécutifs, soit quatre fois un point. Dans la seconde, chaque étudiant a un créneau de pause, soit quatre fois un demi-point. La fonction objectif additionne les pénalités entre examens successifs de chaque étudiant. Les choix gloutons sont définitifs. Sur un autre exemple de sept examens, les deux variantes se bloquent malgré l'existence d'un emploi du temps valide.}
 \end{frame}
 
+\section{Retour arrière}
+
+\begin{frame}{Une deuxième instance : 7 examens, 3 créneaux}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[every node/.style={circle, draw, thick, minimum size=7.5mm, font=\bfseries}]
+        \node (A) at (0,2.2) {A};
+        \node (C) at (-1.7,1.0) {C};
+        \node (B) at (-2.6,-0.6) {B};
+        \node (D) at (-0.9,-0.6) {D};
+        \node (E) at (0.9,0.4) {E};
+        \node (F) at (2.6,1.0) {F};
+        \node (G) at (1.9,-1.3) {G};
+        \draw (A)--(C) (A)--(E) (A)--(F) (B)--(C) (B)--(D) (C)--(D) (E)--(F) (F)--(G) (G)--(E);
+        \draw (B) to[bend right=25] (G);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{cl}
+        \textbf{Examen} & \textbf{Voisins} \\
+        \hline
+        A & C, E, F \\
+        B & C, D, G \\
+        C & A, B, D \\
+        D & B, C \\
+        E & A, F, G \\
+        F & A, E, G \\
+        G & B, E, F
+      \end{tabular}
+
+    \end{column}
+  \end{columns}
+  \note{Pour le retour arrière, on utilise une deuxième instance, plus difficile : sept examens et trois créneaux. Chaque arête correspond à un étudiant inscrit aux deux examens, donc ces examens doivent être dans des créneaux différents. On remarque deux triangles, B, C, D et E, F, G : dans chacun, les trois examens doivent occuper les trois créneaux. Un emploi du temps valide existe, mais les deux variantes gloutonnes se bloquent sur cette instance.}
+\end{frame}
+
+\begin{frame}{Retour arrière avec vérification en avant}
+  \centering
+  \begin{tikzpicture}[n/.style={draw, minimum width=12mm, minimum height=6mm, font=\small}]
+    \node[n] (r)  at (0,0)        {\(\varnothing\)};
+    \node[n] (a)  at (0,-1)       {\(A\to1\)};
+    \node[n] (c)  at (0,-2)       {\(C\to2\)};
+    \node[n] (b1) at (-1.5,-3)    {\(B\to1\)};
+    \node[n] (b3) at (1.5,-3)     {\(B\to3\)};
+    \node[n] (x1) at (-2.4,-4.2)  {\(F\to3\)};
+    \node[n] (x2) at (-0.6,-4.2)  {\(F\to2\)};
+    \node[n] (ok) at (1.5,-4.2)   {solution};
+    \draw (r)--(a)--(c) (c)--(b1) (c)--(b3);
+    \draw[dashed] (b1)--(x1) (b1)--(x2) (b3)--(ok);
+    \node[below=0pt of x1, font=\scriptsize, text=red] (g1) {\(G=\varnothing\)};
+    \node[below=0pt of x2, font=\scriptsize, text=red] (g2) {\(G=\varnothing\)};
+    \node[font=\scriptsize] at ($(g1)!0.5!(g2)+(0,-0.35)$) {Un domaine vide arrête la branche.};
+    \node[font=\scriptsize, align=center] at ($(b1)!0.5!(b3)$) {retour\\arrière};
+
+    \node[right=4mm of r, font=\small] {\(A,\dots,G : \{1,2,3\}\)};
+
+    \foreach \e [count=\i] in {C,E,F} {
+      \node[font=\small] (l\i) at (4.35,-1.6-\i*0.6+0.6) {\(\e\)};
+      \node[draw, fill=gray!25, minimum size=6mm, font=\small] (k\i) at (4.9,-1.6-\i*0.6+0.6) {1};
+      \node[draw, minimum size=6mm, font=\small] at (5.5,-1.6-\i*0.6+0.6) {2};
+      \node[draw, minimum size=6mm, font=\small] (m\i) at (6.1,-1.6-\i*0.6+0.6) {3};
+    }
+    \node[fit=(l1)(m1)(l3)(m3), inner sep=0pt] (t) {};
+    \draw[->, dotted, thick, gray] (a.east) -- (t.west);
+    \node[font=\small, above=1mm of t] {Après \(A\to1\) :};
+    \node[font=\footnotesize, text width=4.2cm, align=center, below=2mm of t] {%
+      Retirer le créneau choisi aux voisins non placés.};
+  \end{tikzpicture}
+
+  \note{La recherche garde pour chaque examen la liste des créneaux encore possibles, son domaine. Elle choisit l'examen avec la même règle MRV que la méthode gloutonne. À droite : après A vers un, on retire le créneau un à ses voisins C, E et F. À gauche, l'arbre de recherche sur l'exemple à sept examens, avec les étapes intermédiaires en pointillés. Sous B vers un, chaque tentative laisse G sans créneau, donc on abandonne la branche, on restitue les créneaux et on essaie B vers trois, qui mène à une solution. Si tout l'arbre est exploré sans solution, c'est une preuve qu'aucun emploi du temps n'existe, ce que la méthode gloutonne ne peut pas conclure.}
+\end{frame}
+
+\begin{frame}{Pourquoi la méthode gloutonne se bloque}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          every node/.style={circle, draw, thick, minimum size=7.5mm, font=\bfseries},
+          s1/.style={fill=blue!20}, s2/.style={fill=orange!35}, s3/.style={fill=green!25},
+          open/.style={fill=gray!12, dashed}]
+        \node[s1] (A) at (0,2.2) {A};
+        \node[s2] (C) at (-1.7,1.0) {C};
+        \node[s1] (B) at (-2.6,-0.6) {B};
+        \node[s3] (D) at (-0.9,-0.6) {D};
+        \node[open] (E) at (0.9,0.4) {E};
+        \node[open] (F) at (2.6,1.0) {F};
+        \node[open] (G) at (1.9,-1.3) {G};
+        \draw (A)--(C) (A)--(E) (A)--(F) (B)--(C) (B)--(D) (C)--(D);
+        \draw[very thick, red!70!black] (E)--(F) (F)--(G) (G)--(E);
+        \draw (B) to[bend right=25] (G);
+      \end{tikzpicture}
+
+      \vspace{0.3em}
+      \scriptsize
+      \tikz\node[circle,draw,fill=blue!20,inner sep=2.5pt]{}; 1 \quad
+      \tikz\node[circle,draw,fill=orange!35,inner sep=2.5pt]{}; 2 \quad
+      \tikz\node[circle,draw,fill=green!25,inner sep=2.5pt]{}; 3 \quad
+      \tikz\node[circle,draw,dashed,fill=gray!12,inner sep=2.5pt]{}; non placé
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{enumerate}
+        \setlength{\itemsep}{0.5em}
+        \item \(A \to 1\), \(C \to 2\), \(\alert{B \to 1}\), \(D \to 3\)
+        \item \(A\) retire 1 à \(E, F\) ; \(B\) retire 1 à \(G\)
+        \item \(E, F, G\) : triangle, mais seulement \(\{2, 3\}\) \\
+              \(\Rightarrow\) \alert{impossible}
+        \item Retour arrière jusqu'à \(B\) : \(B \to 3\) \(\Rightarrow\) solution \\
+              (13 nœuds, 6 retours)
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \note{C'est l'exemple à sept examens où les deux variantes gloutonnes se bloquent. Avec A et B dans le créneau un, les examens E, F et G perdent tous le créneau un. Or ils forment un triangle : il leur faut trois créneaux différents, et il n'en reste que deux. La vérification en avant le détecte, la recherche remonte jusqu'à B et essaie le créneau trois, ce qui donne une solution. L'erreur, c'est B vers un, mais elle n'apparaît que plusieurs affectations plus tard. La méthode gloutonne, qui ne revient jamais en arrière, ne peut pas la corriger.}
+\end{frame}
+
 \section{Résultats}
 
 \begin{frame}{Le compromis sur 50 examens}
@@ -138,6 +258,26 @@
   \vspace{1em}
   \footnotesize \textsuperscript{*} Cinq instances résolues par les deux variantes.
   \note{Au total, nous avons comparé les méthodes sur soixante instances synthétiques. Le choix guidé par la pénalité améliore le score moyen sur les instances communes des trois groupes, avec un temps médian supérieur. Le groupe de cinquante examens rend le compromis visible. Le score baisse sur les cas communs, mais la méthode termine moins souvent. Comme la taille, le nombre de créneaux et les inscriptions varient ensemble, ces résultats ne permettent pas d'isoler l'effet de la taille.}
+\end{frame}
+
+\begin{frame}{Trouver une solution ou prouver qu'il n'y en a pas}
+  \centering
+  \small 20 instances synthétiques de 50 examens
+
+  \vspace{1em}
+  \normalsize
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{lcc}
+    & \textbf{6 créneaux} & \textbf{5 créneaux} \\
+    \hline
+    Glouton (premier créneau) & \(11/20\) résolues & \(0/20\) résolue \\
+    Retour arrière & \(\mathbf{20/20}\) résolues & \(1\) résolue, \(\mathbf{19}\) \textbf{prouvées infaisables} \\
+    Nœuds (médiane) & \(50\) & \(\alert{3\,085}\)
+  \end{tabular}
+
+  \vspace{1em}
+  \footnotesize Retour arrière \(\Rightarrow\) \quad Complexité temporelle : \(O(k^n)\) nœuds \qquad Complexité spatiale : \(O(nk)\)
+  \note{Avec six créneaux, la recherche résout les vingt instances, y compris les neuf où la méthode gloutonne se bloque. Le plus souvent, elle n'a besoin que d'un nœud par examen, donc aucun retour arrière. Avec un créneau de moins, elle prouve que dix-neuf instances n'ont aucune solution. Mais cette preuve coûte cher : il faut explorer tout l'arbre, et le nombre médian de nœuds passe de cinquante à plus de trois mille. Dans le pire cas, le coût est exponentiel, car le problème est NP-complet. La recherche garantit la validité, pas la qualité : pour réduire la pénalité, on passe au recuit simulé.}
 \end{frame}
 
 \begin{frame}

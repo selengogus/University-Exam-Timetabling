@@ -7,3 +7,5 @@
 
 
 Mali: Conflict matrix'in oluşturan fonksiyonun testlerin yazımında yardım aldım. Benchmark oluşturma kısmında özellikle formatting ve verilerin rapora aktarılması kısmında destek aldım. Relaxed problemi oluşturduktan sonra kontrol amaçlı danıştım. Raporu yazarken çeviri amaçlı kullandım. Kendi değerlendirme fonksiyonumu yazdıktan sonra alternatif fonksiyonları öğrenmek amacıyla danıştım. Greedy algoritmasının testlerinin yazımında yardım aldım. Rapordaki referansların düzenlenmesinde kullandım.
+
+Selen: src kod implemantasyonu sonrası kontrol amaçlı danıştım. test verilerinin çeşitliliği için yardım aldım. rapor ve sunumda .tex dosyalarının modifikasyonu için yardım aldım.

@@ -16,12 +16,12 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 
 ## 2. Ayşe Selen Göğüş — Backtracking with MRV and forward checking
 
-- [ ] Represent partial assignments and the legal slots remaining for each unassigned exam.
-- [ ] Implement MRV selection, forward checking after each assignment, and domain restoration on backtracking.
-- [ ] Return a complete timetable or a clear search outcome. Distinguish exhausted search from budget expiry if a limit is used.
-- [ ] Validate returned timetables with the shared validator. Test a feasible instance, an infeasible instance, and a case that requires undoing a branch.
-- [ ] Prepare a short search trace showing MRV, domain pruning, and a backtrack.
-- [ ] Measure runtime and explored nodes or backtracks on agreed instances. Document the results and explain the search limits.
+- [x] Represent partial assignments and the legal slots remaining for each unassigned exam.
+- [x] Implement MRV selection, forward checking after each assignment, and domain restoration on backtracking.
+- [x] Return a complete timetable or a clear search outcome. Distinguish exhausted search from budget expiry if a limit is used.
+- [x] Validate returned timetables with the shared validator. Test a feasible instance, an infeasible instance, and a case that requires undoing a branch.
+- [x] Prepare a short search trace showing MRV, domain pruning, and a backtrack.
+- [x] Measure runtime and explored nodes or backtracks on agreed instances. Document the results and explain the search limits.
 
 ## 3. Resul Sanberk Kalko — Simulated annealing
 

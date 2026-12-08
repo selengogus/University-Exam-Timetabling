@@ -24,4 +24,12 @@ From the repository root, run:
 python experiments/greedy_comparison.py
 ```
 
+## Run the backtracking experiment
+
+From the repository root, run:
+
+```bash
+python experiments/backtracking_experiment.py
+```
+
 [LaTeX report template](report/report.tex)
