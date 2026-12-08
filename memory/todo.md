@@ -25,12 +25,12 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 
 ## 3. Resul Sanberk Kalko — Simulated annealing
 
-- [ ] Accept a valid starting timetable and define a neighborhood that preserves feasibility.
-- [ ] Use the shared scorer to evaluate moves. Implement and explain the temperature-dependent acceptance rule.
-- [ ] Set the cooling schedule and stopping rule. Record the random seed and retain the best valid timetable seen.
-- [ ] Verify that candidate moves preserve constraints and that the returned best timetable passes validation.
-- [ ] Run multiple seeds from the same starting timetable. Record starting and best penalties, runtime, and score history.
-- [ ] Document the chosen settings, observed variability, and limitations of the neighborhood.
+- [X] Accept a valid starting timetable and define a neighborhood that preserves feasibility.
+- [X] Use the shared scorer to evaluate moves. Implement and explain the temperature-dependent acceptance rule.
+- [X] Set the cooling schedule and stopping rule. Record the random seed and retain the best valid timetable seen.
+- [X] Verify that candidate moves preserve constraints and that the returned best timetable passes validation.
+- [X] Run multiple seeds from the same starting timetable. Record starting and best penalties, runtime, and score history.
+- [X] Document the chosen settings, observed variability, and limitations of the neighborhood.
 
 ## 4. Kylian Gousselot — Interactive visualization
 

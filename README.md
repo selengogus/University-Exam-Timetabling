@@ -31,5 +31,12 @@ From the repository root, run:
 ```bash
 python experiments/backtracking_experiment.py
 ```
+## Run the simulated annealing experiment
+
+From the repository root, run:
+
+```bash
+python experiments/annealing_experiment.py
+```
 
 [LaTeX report template](report/report.tex)
