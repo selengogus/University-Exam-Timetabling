@@ -279,7 +279,123 @@
   \footnotesize Retour arrière \(\Rightarrow\) \quad Complexité temporelle : \(O(k^n)\) nœuds \qquad Complexité spatiale : \(O(nk)\)
   \note{Avec six créneaux, la recherche résout les vingt instances, y compris les neuf où la méthode gloutonne se bloque. Le plus souvent, elle n'a besoin que d'un nœud par examen, donc aucun retour arrière. Avec un créneau de moins, elle prouve que dix-neuf instances n'ont aucune solution. Mais cette preuve coûte cher : il faut explorer tout l'arbre, et le nombre médian de nœuds passe de cinquante à plus de trois mille. Dans le pire cas, le coût est exponentiel, car le problème est NP-complet. La recherche garantit la validité, pas la qualité : pour réduire la pénalité, on passe au recuit simulé.}
 \end{frame}
+\section{Recuit simulé}
 
+\begin{frame}{Deux mouvements qui gardent la validité}
+  \centering
+  \small État = emploi du temps \textbf{complet et valide} \enspace\textbullet\enspace départ = résultat du retour arrière
+
+  \vspace{0.9em}
+  \renewcommand{\arraystretch}{2.2}
+  \setlength{\tabcolsep}{0.35em}
+  \begin{tabular}{r|c|c|c|c}
+    & \makebox[1.75cm]{\textbf{Créneau 1}}
+    & \makebox[1.75cm]{\textbf{Créneau 2}}
+    & \makebox[1.75cm]{\textbf{Créneau 3}}
+    & \textbf{Pénalité} \\
+    \cline{2-5}
+    \shortstack[r]{État\\courant}
+    & \cellcolor{blue!14}\textbf{B, D}
+    & \cellcolor{green!13}\small Libre
+    & \cellcolor{orange!28}\textbf{A, C}
+    & \(2\) \\
+    \cline{2-5}
+    \shortstack[r]{Déplacer D\\vers 2}
+    & \cellcolor{blue!14}\textbf{B}
+    & \cellcolor{blue!14}\textbf{D}
+    & \cellcolor{orange!28}\textbf{A, C}
+    & \(2{,}5\) \\
+    \cline{2-5}
+    \shortstack[r]{Échanger\\1 et 3}
+    & \cellcolor{orange!28}\textbf{A, C}
+    & \cellcolor{green!13}\small Libre
+    & \cellcolor{blue!14}\textbf{B, D}
+    & \(2\) \\
+    \cline{2-5}
+  \end{tabular}
+
+  \vspace{0.8em}
+  \small Déplacement : seulement vers un créneau sans voisin de conflit.
+  \note{Le retour arrière donne un emploi du temps valide, mais ne réduit pas la pénalité. Le recuit simulé part de ce résultat et le modifie petit à petit. Chaque état est un emploi du temps complet et valide. On obtient un successeur de deux façons, chacune avec une probabilité d'un demi : déplacer un examen vers un créneau où aucun de ses voisins de conflit ne se trouve, ou échanger deux créneaux entiers. Les deux mouvements gardent toujours la validité. Sur l'exemple, déplacer D donne une pénalité plus élevée, et l'échange donne la même pénalité.}
+\end{frame}
+
+\begin{frame}{Accepter parfois un moins bon successeur}
+  \centering
+  \(\Delta E = P(\text{courant}) - P(\text{successeur})\)
+
+  \vspace{0.8em}
+  \begin{tabular}{ll}
+    \(\Delta E \geq 0\) & accepté \\
+    \(\Delta E < 0\) & accepté avec probabilité \(e^{\Delta E / T}\)
+  \end{tabular}
+
+  \vspace{1em}
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{lccc}
+    Déplacer D vers 2 : \(\Delta E = -0{,}5\) & \(T = 2\) & \(T = 0{,}5\) & \(T = 0{,}1\) \\
+    \hline
+    Probabilité d'acceptation & \(0{,}78\) & \(0{,}37\) & \(\alert{0{,}007}\)
+  \end{tabular}
+
+  \vspace{1em}
+  \footnotesize \(T_0 = 2\) \enspace\textbullet\enspace \(T \leftarrow 0{,}999\,T\) \enspace\textbullet\enspace arrêt si \(T < 0{,}01\) \(\Rightarrow\) \(5\,296\) itérations \enspace\textbullet\enspace on garde le meilleur état
+  \note{On compare la pénalité du successeur à celle de l'état courant. Un successeur meilleur ou égal est toujours accepté. Un successeur moins bon est accepté avec une probabilité qui dépend de la température. Au début, la température est élevée : le déplacement de D est accepté trois fois sur quatre, ce qui permet de sortir d'un minimum local. À la fin, presque jamais : on se comporte comme l'escalade. Comme on accepte parfois des dégradations, on garde le meilleur état rencontré et on le renvoie à la fin.}
+\end{frame}
+
+\begin{frame}{Pourquoi échanger des créneaux ?}
+  \centering
+  \small Instance de 20 examens, 4 créneaux \enspace\textbullet\enspace en médiane, \(0{,}5\) examen sur 20 peut être déplacé
+
+  \vspace{1em}
+  \normalsize
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{lcc}
+    & \textbf{Déplacements seuls} & \textbf{Déplacements + échanges} \\
+    \hline
+    Mouvements acceptés & \(\alert{0}/5\,296\) & \(472/5\,296\) \\
+    Pénalité & \(78{,}25 \to 78{,}25\) & \(78{,}25 \to \mathbf{74{,}25}\)
+  \end{tabular}
+  \note{Avec seulement quatre créneaux, presque chaque examen a un voisin de conflit dans tous les autres créneaux. Le déplacement d'un examen est alors impossible, et le recuit reste bloqué sur l'état de départ. L'échange de deux créneaux entiers ne crée jamais de conflit, mais il change les écarts entre les examens des étudiants. Il débloque la recherche et réduit la pénalité.}
+\end{frame}
+
+\begin{frame}{Résultats sur 60 instances}
+  \centering
+  \small Départ = retour arrière \enspace\textbullet\enspace 20 instances par ligne \enspace\textbullet\enspace graine 0
+
+  \vspace{1em}
+  \normalsize
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{rcccc}
+    \textbf{Examens} & \textbf{Départ} & \textbf{Recuit} & \textbf{Gain} & \textbf{Glouton B}\textsuperscript{*} \\
+    \hline
+    20  & \(74{,}67\)  & \(\mathbf{72{,}15}\)  & \(3{,}4\,\%\)  & \(74{,}75\) \\
+    50  & \(148{,}89\) & \(\mathbf{131{,}84}\) & \(11{,}4\,\%\) & \(132{,}41\) \\
+    100 & \(290{,}26\) & \(\mathbf{184{,}68}\) & \(\alert{36{,}4\,\%}\) & \(196{,}69\)
+  \end{tabular}
+
+  \vspace{1em}
+  \footnotesize 5 graines : écart-type \(\approx 1\) point \enspace\textbullet\enspace temps : \(0{,}15\) à \(1{,}2\) s par exécution \\
+  \textsuperscript{*} Moyenne sur les instances résolues par le glouton B (19, 7 et 20).
+  \note{Le recuit améliore le point de départ dans les trois groupes, et le gain augmente avec le nombre de créneaux : avec plus de créneaux libres, plus d'examens peuvent bouger. Sa pénalité moyenne est inférieure à celle du glouton guidé par la pénalité, même si cette comparaison n'est pas appariée. Le résultat varie peu avec la graine. Le prix est le temps : jusqu'à 1,2 seconde, contre moins de vingt millisecondes pour les méthodes constructives. Les paramètres sont choisis de manière empirique et l'optimalité n'est pas garantie.}
+\end{frame}
+
+\section{Bilan}
+
+\begin{frame}{Trois méthodes complémentaires}
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    & \textbf{Glouton} & \textbf{Retour arrière} & \textbf{Recuit simulé} \\
+    \hline
+    Solution valide & peut se bloquer & toujours (ou preuve) & requise au départ \\
+    Pénalité & réduite (variante B) & non optimisée & \(\mathbf{-36{,}4\,\%}\) (100 ex.) \\
+    Coût & \(< 20\) ms & \(O(k^n)\) au pire & \(0{,}15\)--\(1{,}2\) s
+  \end{tabular}
+
+  \vspace{1.2em}
+  \small Retour arrière pour \textbf{trouver}, recuit simulé pour \textbf{améliorer}.
+  \note{Pour conclure : la méthode gloutonne est rapide, mais elle peut se bloquer sans savoir si une solution existe. Le retour arrière trouve toujours une solution valide ou prouve qu'il n'y en a pas, mais il n'optimise pas la pénalité et peut coûter un temps exponentiel. Le recuit simulé part de cette solution valide et réduit la pénalité, jusqu'à trente-six pour cent sur cent examens, au prix d'un temps plus long et sans garantie d'optimalité. Les méthodes se complètent.}
+\end{frame}
 \begin{frame}
   \centering
   \Large Questions ?

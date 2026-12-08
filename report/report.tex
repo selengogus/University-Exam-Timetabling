@@ -79,6 +79,11 @@ Après chaque affectation, la vérification en avant (\emph{forward checking}) r
 
 Contrairement à la méthode gloutonne, la recherche est complète. Elle renvoie trois issues distinctes. \emph{Résolu} (\emph{solved}) signifie qu'un emploi du temps a été trouvé et accepté par le validateur commun. \emph{Infaisable} (\emph{infeasible}) signifie que tout l'arbre a été exploré sans solution, ce qui prouve qu'aucun emploi du temps valide n'existe. \emph{Limite atteinte} (\emph{limit\_reached}) signifie que le budget de nœuds ou de temps a été épuisé, et la faisabilité reste alors inconnue.
 
+(Partie de Sanberk)
+Le retour arrière garantit toujours un emploi du temps valide, mais n'essaie jamais de diminuer la pénalité. Afin de l'améliorer, le recuit simulé, un type de recherche locale, est utilisé \cite{local-search}. Dans cette méthode, un état indique un emploi du temps complet et valide. Cela diffère du retour arrière, où un état est un emploi du temps partiel. L'état initial est le résultat obtenu par le retour arrière, et la fonction objective est la pénalité \(P\) que l'on veut minimiser. À chaque étape, on construit un successeur de l'état actuel par deux voies différentes, chacune ayant la probabilité \(1/2\) : on déplace un examen aléatoire vers un créneau sans conflit, ou on échange deux créneaux entiers. Puis, on calcule \(\Delta E = P(\text{courant}) - P(\text{successeur})\). Si \(\Delta E \geq 0\), le successeur est au moins aussi bon, donc on l'accepte et il devient l'état actuel. Sinon, on l'accepte seulement avec la probabilité \(e^{\Delta E/T}\), où \(T\) est la température. \(T\) commence à 2 et est multipliée par \(0{,}999\) à chaque étape, et la recherche se termine dès que \(T < 0{,}01\), ce qui donne 5\,296 étapes. Comme des successeurs moins bons sont parfois acceptés, l'état actuel final n'est pas toujours le meilleur. C'est pourquoi on garde le meilleur état rencontré et on le retourne comme résultat.
+
+L'escalade s'arrêterait au premier minimum local, car elle n'accepte que les meilleurs successeurs. Le recuit simulé accepte parfois les moins bons successeurs pour quitter le minimum local, souvent au début, quand la température est élevée. Un algorithme génétique était aussi possible. Toutefois, le croisement de deux emplois du temps valides peut entraîner des conflits, et une population d'emplois du temps a besoin de plus de temps et d'espace \cite{local-search}.
+
 \section{Implémentation et exactitude}
 \placeholder{Présenter le validateur, le calcul du score et les principaux tests. Inclure un exemple où la méthode gloutonne se bloque alors qu'un emploi du temps valide existe.}
 
@@ -101,7 +106,8 @@ Huit tests complètent ceux de la méthode gloutonne. Ils vérifient que la rech
     \item renvoie << limite atteinte >>, et non << infaisable >>, quand le budget est épuisé.
   \end{itemize}
 \end{itemize}
-
+(Partie de Sanberk)
+Les deux actions du recuit gardent la validité. Un déplacement n'utilise que des créneaux libres sans conflit. Un échange de deux créneaux laisse dans des créneaux différents des examens qui l'étaient déjà. La pénalité est calculée par le score commun, qui rejette tout emploi du temps invalide, et le résultat final est vérifié par le validateur commun. Sept tests vérifient notamment que l'exemple à quatre examens garde sa pénalité optimale de 2, qu'un étudiant dont les examens sont aux créneaux 1, 2 et 3 (pénalité 2) est amené à la pénalité minimale de 1, qu'un état initial invalide est refusé, que la même graine donne le même résultat, et qu'un échange de créneaux conserve la validité sur l'instance à sept examens.
 \section{Visualisation et interaction}
 \placeholder{Décrire une interaction concrète et préciser ce qu'elle permet de comprendre sur les conflits, les décisions de l'algorithme ou la qualité de la solution.}
 
@@ -154,6 +160,27 @@ La recherche a résolu les 60 instances faisables, dont les 9 instances de 50 ex
 
 Dans le pire cas, la complexité temporelle est en \(O(k^n)\) nœuds, avec \(n\)le profondeur de l'arbre (le nombre d'examens) et \(k\) les branches par niveau au plus (le nomre des créneaux). La coloration de graphe avec \(k\geq 3\) étant NP-complète, aucune méthode complète n'évite ce coût exponentiel en général. En mémoire, la recherche en profondeur ne conserve qu'une branche : les domaines occupent \(O(nk)\), en plus de la matrice de conflits commune en \(O(n^2)\).
 
+(Partie de Sanberk)
+Le recuit simulé a été lancé sur les mêmes 60 instances, à partir de l'emploi du temps genere par le retour arrière avec la graine 0. Pour mesurer l'effet du hasard, nous l'avons aussi relancé avec cinq graines sur l'instance 0 de chaque taille.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+Examens & Créneaux & Départ & Recuit & Gain & Glouton B (résolues) & Temps méd. (ms) & Écart-type (5 graines) \\
+\midrule
+20  & 4 & 74,67  & 72,15  & 3,4\,\%  & 74,75 (19)  & 148   & 0,00 \\
+50  & 6 & 148,89 & 131,84 & 11,4\,\% & 132,41 (7)  & 444   & 1,01 \\
+100 & 8 & 290,26 & 184,68 & 36,4\,\% & 196,69 (20) & 1\,231 & 1,15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Les pénalités sont des moyennes sur 20 instances. La moyenne « Glouton B » ne porte que sur les instances résolues par cette variante ; la comparaison n'est donc pas appariée. Les temps proviennent d'une seule exécution locale.
+
+Le recuit améliore le point de départ dans les trois configurations, et le gain croît avec la nombre de créneaux. Avec 4 créneaux, presque aucun examen ne peut être déplacé (en médiane, 0,5 examen sur 20), seuls les échanges de créneaux marchent et les cinq graines atteignent la même pénalité. Sa pénalité moyenne est inférieure à celle de la variante gloutonne guidée par la pénalité dans les trois configurations et elle varie d'environ un point d'une graine à l'autre. Le prix est le temps : de 0,15 à 1,2~s par exécution, contre moins de 20~ms en médiane pour les méthodes constructives. Le nombre d'itérations est fixé par la loi de refroidissement et chaque itération recalcule toute la pénalité, en temps linéaire dans le nombre d'examens et d'inscriptions. En mémoire, le recuit ne conserve que l'état courant et le meilleur état, en \(O(n)\), en plus de la matrice de conflits commune. Ses paramètres ont été choisis de manière empirique, ce que le cours présente comme sa principale limite \cite{local-search}. Il ne garantit toujourspas l'optimalité.
+
 \placeholder{Interpréter les résultats. Expliquer les compromis entre qualité, taux de réussite et temps. Donner les coûts en temps et en mémoire, et préciser les limites des instances synthétiques.}
 
 \section*{Utilisation d'outils d'IA}
@@ -171,7 +198,7 @@ INF444, \emph{Recherche Informée},
 
 \bibitem{local-search}
 INF444, \emph{Recherche Locale},
-\texttt{05-Recherche-Locale.pdf}, p.~9--11.
+\texttt{05-Recherche-Locale.pdf}, p.~9--11 et 25--42.
 
 \bibitem{csp}
 INF444, \emph{Problèmes de Satisfaction de Contraintes},
