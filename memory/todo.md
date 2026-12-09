@@ -34,10 +34,10 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 
 ## 4. Kylian Gousselot — Interactive visualization
 
-- [ ] Build a timetable view that shows a selected instance, its slots, and assigned exams.
-- [ ] Let the user inspect an exam's conflicts. Show timetable validity and display the penalty for complete, valid schedules.
-- [ ] Agree on trace data with the relevant solver owner and let users step through at least one algorithm on a small example.
-- [ ] Show what each step changes, including the selected exam, eligible slots, and chosen assignment for a construction trace.
+- [X] Build a timetable view that shows a selected instance, its slots, and assigned exams.
+- [X] Let the user inspect an exam's conflicts. Show timetable validity and display the penalty for complete, valid schedules.
+- [X] Agree on trace data with the relevant solver owner and let users step through at least one algorithm on a small example.
+- [X] Show what each step changes, including the selected exam, eligible slots, and chosen assignment for a construction trace.
 - [ ] Verify the demo against a worked example and document how to run it.
 - [ ] Prepare a short demonstration sequence for the French presentation.
 
