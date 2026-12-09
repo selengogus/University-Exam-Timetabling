@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planification des examens — INF444</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Planification des examens <span>INF444</span></h1>
+  <div class="controls">
+    <label>Instance
+      <select id="instance">
+        <option value="ref4">4 examens (exemple de référence)</option>
+        <option value="dead7">7 examens (le glouton se bloque)</option>
+        <option value="synthetic">Instance générée</option>
+      </select>
+    </label>
+    <span id="generator" hidden>
+      <label>Examens <input id="gen-exams" type="number" min="4" max="30" value="12"></label>
+      <label>Groupes <input id="gen-groups" type="number" min="4" max="8" value="6"></label>
+      <label>Graine <input id="gen-seed" type="number" min="0" value="15"></label>
+    </span>
+    <label>Créneaux <input id="slots" type="number" min="1" max="8" value="3"></label>
+  </div>
+  <nav>
+    <button id="tab-play" class="tab active">1. Jouer</button>
+    <button id="tab-steps" class="tab">2. Algorithme pas à pas</button>
+  </nav>
+</header>
+
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="toolbar-play" class="toolbar">
+    <p class="hint">Glisse un examen dans un créneau (ou clique sur l'examen, puis sur le créneau).
+      Les créneaux hachurés sont interdits pour l'examen sélectionné.</p>
+    <button id="reset">Vider</button>
+    <button id="reference" hidden>Charger le planning de référence</button>
+    <button id="compare" class="primary">Comparer avec l'IA</button>
+  </section>
+
+  <section id="toolbar-steps" class="toolbar" hidden>
+    <label>Algorithme
+      <select id="algorithm">
+        <option value="greedy_a">Glouton A (premier créneau)</option>
+        <option value="greedy_b">Glouton B (créneau le moins coûteux)</option>
+        <option value="backtracking">Backtracking (MRV + forward checking)</option>
+        <option value="annealing">Recuit simulé</option>
+      </select>
+    </label>
+    <label id="seed-label" hidden>Graine <input id="sa-seed" type="number" min="0" value="0"></label>
+    <button id="run" class="primary">Lancer</button>
+    <div id="player" hidden>
+      <button id="first" title="Début">⏮</button>
+      <button id="previous" title="Étape précédente">◀ Précédent</button>
+      <button id="play">▶ Lecture</button>
+      <button id="next" title="Étape suivante">Suivant ▶</button>
+      <button id="last" title="Fin">⏭</button>
+      <span id="sa-jumps" hidden>
+        <button id="jump100">+100</button>
+        <button id="next-worse">Prochain « moins bon » accepté</button>
+      </span>
+      <label>Vitesse
+        <select id="speed">
+          <option value="1200">lente</option>
+          <option value="600" selected>moyenne</option>
+          <option value="150">rapide</option>
+          <option value="20">très rapide</option>
+        </select>
+      </label>
+      <input id="slider" type="range" min="0" value="0" aria-label="Étape">
+      <span id="position"></span>
+    </div>
+  </section>
+
+  <p id="message" class="message" hidden></p>
+  <p id="viewing" class="message" hidden></p>
+
+  <div class="board">
+    <section class="card">
+      <h2>Calendrier</h2>
+      <div id="calendar"></div>
+    </section>
+    <section class="card">
+      <h2>Graphe de conflits</h2>
+      <svg id="graph" viewBox="0 0 420 400" role="img" aria-label="Graphe de conflits"></svg>
+      <p class="hint">Un trait = des étudiants communs (plus épais = plus d'étudiants).
+        Le chiffre sous un examen est son créneau.</p>
+    </section>
+  </div>
+
+  <div id="panel-play" class="panels">
+    <section class="card"><h2>État du planning</h2><div id="status"></div></section>
+    <section class="card"><h2>Examen sélectionné</h2><div id="details"></div></section>
+    <section class="card wide" id="comparison" hidden><h2>Toi contre l'IA</h2><div id="results"></div></section>
+  </div>
+
+  <div id="panel-steps" class="panels" hidden>
+    <section class="card wide"><h2>Compteurs</h2><div id="counters" class="stats"></div></section>
+    <section class="card wide" id="domains-card" hidden><h2>Créneaux encore possibles (domaines)</h2><div id="domains"></div></section>
+    <section class="card wide" id="charts-card" hidden>
+      <h2>Pénalité au fil des itérations</h2>
+      <div class="legend"><span class="key current"></span>courante <span class="key best"></span>meilleure</div>
+      <svg id="penalty-chart" viewBox="0 0 900 220"></svg>
+      <h2>Température</h2>
+      <svg id="temperature-chart" viewBox="0 0 900 120"></svg>
+      <p id="tooltip" class="hint">Survole une courbe pour lire les valeurs ; clique pour aller à cette itération.</p>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
