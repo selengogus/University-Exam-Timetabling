@@ -38,7 +38,7 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 - [X] Let the user inspect an exam's conflicts. Show timetable validity and display the penalty for complete, valid schedules.
 - [X] Agree on trace data with the relevant solver owner and let users step through at least one algorithm on a small example.
 - [X] Show what each step changes, including the selected exam, eligible slots, and chosen assignment for a construction trace.
-- [ ] Verify the demo against a worked example and document how to run it.
+- [X] Verify the demo against a worked example and document how to run it.
 - [ ] Prepare a short demonstration sequence for the French presentation.
 
 ## Whole team — Integration and submission
