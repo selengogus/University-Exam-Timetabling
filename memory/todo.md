@@ -49,5 +49,5 @@ Use this checklist to track deliverables. The [team responsibilities](team-respo
 - [ ] Agree on the experiment instances, budgets, and metrics. Document the source and version of any external data.
 - [ ] Run the components together on a common example and verify that solver results, scores, and the demo agree.
 - [ ] Each team member completes their own entries in the [human-only AI usage record](ai-usage.md).
-- [ ] Consolidate the results and limitations in the final report of at most five pages. Include the required AI usage disclosure based on the completed record.
-- [ ] Rehearse the 10–12 minute French presentation and interactive demo. Every member should be able to explain the full project.
+- [ ] Consolidate the results and limitations in the final report of at most five pages, using the two-column IEEE conference format. Include the required AI usage disclosure based on the completed record.
+- [ ] Rehearse the French presentation and interactive demo at least once within the strict 10-minute limit. Every member should be able to explain the full project.

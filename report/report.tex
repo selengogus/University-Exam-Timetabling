@@ -1,26 +1,24 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[conference,a4paper]{IEEEtran}
 \usepackage[T1]{fontenc}
 \IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
-\usepackage[margin=2cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \emergencystretch=1em
 
 \newcommand{\placeholder}[1]{\textit{[#1]}}
+\title{University Exam Timetabling}
+\author{%
+  \IEEEauthorblockN{Muhammed Ali Karslı (22401995), Ayşe Selen Göğüş (23401063),\\
+  Kylian Gousselot (86401118), Resul Sanberk Kalko (23401068)}%
+  \IEEEauthorblockA{Université Galatasaray --- INF444 Intelligence Artificielle}%
+}
+\date{}
 
-% Keep the complete report within five pages, including references.
-% Replace the bracketed prompts with the team's verified results.
 \begin{document}
-
-\begin{center}
-  {\Large\bfseries University Exam Timetabling\par}
-  \smallskip
-  Université Galatasaray --- INF444 Intelligence Artificielle\par
-  Muhammed Ali Karslı (22401995) \quad Ayşe Selen Göğüş (23401063)\par
-  Kylian Gousselot (86401118) \quad Resul Sanberk Kalko (23401068)\par
-  16 décembre 2026
-\end{center}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\figurename}{Figure}
+\maketitle
 
 \section{Compréhension et analyse du problème choisi}
 Le problème consiste à fixer l'heure et le lieu de chaque examen universitaire de façon à ce que tous les étudiants puissent passer les examens auxquels ils sont inscrits. Chaque examen a une durée donnée et se déroule dans une salle. Les inscriptions sont connues à l'avance. Le nombre de salles et le nombre de créneaux disponibles sont fixés par l'établissement. Il faut donc répartir les examens entre les ressources disponibles. La difficulté vient des nombreuses inscriptions communes et de la possibilité de conflits d'horaire ou de salle. Il est également souhaitable de répartir les examens de chaque étudiant dans le temps et d'éviter qu'il en passe deux d'affilée sans pause.
@@ -119,30 +117,37 @@ Les deux actions du recuit gardent la validité. Un déplacement n'utilise que d
 Nous avons comparé les deux variantes sur 60 instances synthétiques dont la faisabilité a été vérifiée. Parmi les instances résolues par les deux méthodes, la règle guidée par la pénalité a réduit le score moyen dans les trois configurations, avec un temps médian plus élevé. Pour les instances de 50 examens, elle a trouvé un emploi du temps valide dans 7 cas sur 20, contre 11 sur 20 pour la règle du premier créneau. La comparaison des pénalités dans cette configuration repose sur les cinq instances résolues par les deux méthodes.
 Le calcul supplémentaire provient de l’évaluation des créneaux candidats pour chaque examen sélectionné. En mémoire, l’implémentation conserve notamment une matrice de conflits dense, qui occupe \(O(n^2)\) pour n examens. Comme le nombre de créneaux et les inscriptions varient aussi entre les configurations, l’expérience ne permet pas d’isoler l’effet du seul nombre d’examens.
 
-\begin{center}
-\small
-\begin{tabular}{rrrrrr}
+\begin{table}[!ht]
+\centering
+\caption{Comparaison des deux variantes gloutonnes.}
+\label{tab:greedy}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Examens & Créneaux & Valides A / B & Communes & Pénalité moy. A / B & Temps médian A / B (ms) \\
+Ex. & Cr. & \shortstack{Valides\\A / B} & Communes & \shortstack{Pén. moy.\\A / B} & \shortstack{Temps méd.\\A / B (ms)} \\
 \midrule
 20  & 4 & 19 / 19 & 19 & 75,14 / 74,75   & 0,58 / 1,03 \\
 50  & 6 & 11 / 7  & 5  & 142,21 / 130,30 & 3,13 / 3,99 \\
 100 & 8 & 20 / 20 & 20 & 290,26 / 196,69 & 13,53 / 18,87 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Chaque ligne représente 20 instances synthétiques. A désigne le choix du premier créneau admissible et B le choix guidé par la pénalité. Les pénalités moyennes portent sur les instances pour lesquelles les deux variantes ont obtenu un emploi du temps valide. Les temps médians, mesurés avant la simplification du code, incluent tous les essais, y compris ceux qui se sont bloqués.
+Dans le tableau~\ref{tab:greedy}, chaque ligne représente 20 instances synthétiques. « Ex. » et « Cr. » désignent le nombre d'examens et de créneaux. A désigne le choix du premier créneau admissible et B le choix guidé par la pénalité. Les pénalités moyennes portent sur les instances pour lesquelles les deux variantes ont obtenu un emploi du temps valide. Les temps médians, mesurés avant la simplification du code, incluent tous les essais, y compris ceux qui se sont bloqués.
 
 (Partie de Selen)
 La recherche avec retour arrière a été exécutée sur les mêmes 60 instances, puis sur ces instances avec un créneau de moins que celui utilisé par le générateur. Dans ce second cas, la faisabilité n'est pas connue à l'avance. Le budget est de 200\,000 nœuds ou 10~s par instance. Un nœud correspond à une affectation essayée. Chaque emploi du temps renvoyé a été accepté par le validateur commun.
 
-\begin{center}
+\begin{table}[!ht]
+\centering
+\caption{Résultats de la recherche avec retour arrière.}
+\label{tab:backtracking}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{rrrrrrrr}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-Examens & Créneaux & Résolues & Infais. & Glouton A & Nœuds méd./max & Temps méd./max (ms) & Pén. moy. \\
+Ex. & Cr. & Rés. & Inf. & \shortstack{Glouton\\A} & \shortstack{Nœuds\\méd. / max.} & \shortstack{Temps (ms)\\méd. / max.} & \shortstack{Pén.\\moy.} \\
 \midrule
 20  & 4 & 20 & 0  & 19 & 20 / 24       & 0,20 / 0,37   & 74,67 \\
 50  & 6 & 20 & 0  & 11 & 50 / 1\,271   & 0,67 / 11,54  & 148,89 \\
@@ -152,9 +157,9 @@ Examens & Créneaux & Résolues & Infais. & Glouton A & Nœuds méd./max & Temps
 100 & 7 & 20 & 0  & 20 & 100 / 100     & 1,59 / 1,76   & 290,26 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Chaque ligne porte sur 20 instances. « Glouton A » indique le nombre d'instances résolues par la variante gloutonne du premier créneau. Aucune instance n'a atteint la limite. La pénalité moyenne porte sur les instances résolues par la recherche avec retour arrière. Il ne s'agit donc pas une comparaison appariée avec la méthode gloutonne. Les temps proviennent d'une seule exécution locale.
+Dans le tableau~\ref{tab:backtracking}, chaque ligne porte sur 20 instances. « Rés. » et « Inf. » indiquent les instances résolues et infaisables. « Glouton A » indique le nombre d'instances résolues par la variante gloutonne du premier créneau. Aucune instance n'a atteint la limite. La pénalité moyenne porte sur les instances résolues par la recherche avec retour arrière. Il ne s'agit donc pas une comparaison appariée avec la méthode gloutonne. Les temps proviennent d'une seule exécution locale.
 
 La recherche a résolu les 60 instances faisables, dont les 9 instances de 50 examens sur lesquelles la variante du premier créneau se bloque. Sur la plupart des instances, MRV et la vérification en avant suffisent à atteindre une solution sans aucun retour arrière. Avec un créneau de moins, la recherche a prouvé l'infaisabilité de 39 instances, ce qu'un échec glouton ne permet jamais de conclure. Cette preuve a un coût : pour 50 examens et 5 créneaux, le nombre médian de nœuds passe de 50 à 3\,085. Il faut en effet explorer tout l'arbre pour conclure. Les instances de 100 examens restent résolues sans retour arrière avec 7 créneaux. La difficulté dépend donc surtout de la marge entre le nombre de créneaux et le minimum nécessaire, et non du seul nombre d'examens. Lorsqu'aucun retour arrière n'est nécessaire, la recherche fait exactement les mêmes choix que la variante gloutonne du premier créneau : elle choisit les examens dans le même ordre (MRV) et essaie les créneaux dans l'ordre croissant. Elle obtient donc le même emploi du temps, et la même pénalité moyenne (290,26). Elle garantit la validité mais pas la qualité.
 
@@ -163,21 +168,24 @@ Dans le pire cas, la complexité temporelle est en \(O(k^n)\) nœuds, avec \(n\)
 (Partie de Sanberk)
 Le recuit simulé a été lancé sur les mêmes 60 instances, à partir de l'emploi du temps genere par le retour arrière avec la graine 0. Pour mesurer l'effet du hasard, nous l'avons aussi relancé avec cinq graines sur l'instance 0 de chaque taille.
 
-\begin{center}
+\begin{table}[!ht]
+\centering
+\caption{Résultats du recuit simulé.}
+\label{tab:annealing}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{rrrrrrrr}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-Examens & Créneaux & Départ & Recuit & Gain & Glouton B (résolues) & Temps méd. (ms) & Écart-type (5 graines) \\
+Ex. & Cr. & Départ & Recuit & Gain & \shortstack{Glouton B\\(résolues)} & \shortstack{Temps méd.\\(ms)} & \shortstack{Écart-type\\(5 graines)} \\
 \midrule
 20  & 4 & 74,67  & 72,15  & 3,4\,\%  & 74,75 (19)  & 148   & 0,00 \\
 50  & 6 & 148,89 & 131,84 & 11,4\,\% & 132,41 (7)  & 444   & 1,01 \\
 100 & 8 & 290,26 & 184,68 & 36,4\,\% & 196,69 (20) & 1\,231 & 1,15 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Les pénalités sont des moyennes sur 20 instances. La moyenne « Glouton B » ne porte que sur les instances résolues par cette variante ; la comparaison n'est donc pas appariée. Les temps proviennent d'une seule exécution locale.
+Dans le tableau~\ref{tab:annealing}, les pénalités sont des moyennes sur 20 instances. La moyenne « Glouton B » ne porte que sur les instances résolues par cette variante ; la comparaison n'est donc pas appariée. Les temps proviennent d'une seule exécution locale.
 
 Le recuit améliore le point de départ dans les trois configurations, et le gain croît avec la nombre de créneaux. Avec 4 créneaux, presque aucun examen ne peut être déplacé (en médiane, 0,5 examen sur 20), seuls les échanges de créneaux marchent et les cinq graines atteignent la même pénalité. Sa pénalité moyenne est inférieure à celle de la variante gloutonne guidée par la pénalité dans les trois configurations et elle varie d'environ un point d'une graine à l'autre. Le prix est le temps : de 0,15 à 1,2~s par exécution, contre moins de 20~ms en médiane pour les méthodes constructives. Le nombre d'itérations est fixé par la loi de refroidissement et chaque itération recalcule toute la pénalité, en temps linéaire dans le nombre d'examens et d'inscriptions. En mémoire, le recuit ne conserve que l'état courant et le meilleur état, en \(O(n)\), en plus de la matrice de conflits commune. Ses paramètres ont été choisis de manière empirique, ce que le cours présente comme sa principale limite \cite{local-search}. Il ne garantit toujourspas l'optimalité.
 
