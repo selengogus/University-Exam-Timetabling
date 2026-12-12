@@ -162,8 +162,9 @@ function renderCalendar(data) {
     const column = document.createElement("div");
     column.className = blocked.has(slot) ? "slot forbidden" : "slot";
     column.style.setProperty("--slot", color(slot));
-    column.innerHTML = `<h3>Créneau ${slot}</h3>`;
-    column.append(...state.problem.exams.filter((e) => data.timetable[e] === slot).map((e) => chip(e, data)));
+    const inSlot = state.problem.exams.filter((e) => data.timetable[e] === slot);
+    column.innerHTML = `<h3>Créneau ${slot} (${inSlot.length})</h3>`;
+    column.append(...inSlot.map((e) => chip(e, data)));
     dropZone(column, slot);
     grid.append(column);
   }
