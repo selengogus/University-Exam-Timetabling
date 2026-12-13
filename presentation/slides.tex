@@ -421,31 +421,27 @@
 
 \begin{frame}{Visualisation et démonstration}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \centering
-      \textbf{Jouer}
+    \begin{column}{0.36\textwidth}
+      \textbf{Jouer}\\
+      {\small Glisser-déposer, conflits et pénalité en direct}
 
       \medskip
-      Glisser-déposer
+      \textbf{Algorithme pas à pas}\\
+      {\small Impasse et retour arrière}
 
-      \smallskip
-      \small Conflits et pénalité
+      \medskip
+      {\footnotesize Même validateur et même score que nos expériences.}
+
+      \medskip
+      \href{http://127.0.0.1:8000}{\beamerbutton{Ouvrir la démo}}
     \end{column}
-    \begin{column}{0.47\textwidth}
+    \begin{column}{0.62\textwidth}
       \centering
-      \textbf{Algorithme pas à pas}
+      \includegraphics[width=\linewidth]{demo_impasse.png}
 
-      \medskip
-      Suivre les affectations
-
-      \smallskip
-      \small Impasse et retour arrière
+      {\scriptsize Retour arrière sur sept examens : G n'a plus aucun créneau.}
     \end{column}
   \end{columns}
-
-  \vspace{1.4em}
-  \centering
-  \href{http://127.0.0.1:8000}{\beamerbutton{Ouvrir la démo}}
   \note{Démarrer le serveur avant la présentation. Dans Jouer, placer A et B au même créneau pour afficher le conflit, puis charger le planning de référence. Dans Algorithme pas à pas, ouvrir l'instance à sept examens et montrer le domaine vide de G, puis le retour jusqu'à B.}
 \end{frame}
 
@@ -483,6 +479,18 @@
 \begin{frame}
   \centering
   \Large Merci pour votre attention !
+\end{frame}
+
+\begin{frame}{Secours : mode Jouer}
+  \centering
+  \includegraphics[width=0.75\textwidth,height=0.80\textheight,keepaspectratio]{demo_jouer.png}
+  \note{Capture de secours : le planning de référence est chargé, il est valide et sa pénalité vaut deux.}
+\end{frame}
+
+\begin{frame}{Secours : retour arrière sur sept examens}
+  \centering
+  \includegraphics[width=0.80\textwidth,height=0.80\textheight,keepaspectratio]{demo_impasse.png}
+  \note{Capture de secours : à l'étape treize, G n'a plus aucun créneau possible.}
 \end{frame}
 
 \end{document}
