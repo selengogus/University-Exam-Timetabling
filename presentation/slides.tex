@@ -12,6 +12,11 @@
         Kylian Gousselot \quad Resul Sanberk Kalko}
 \date{}
 
+\newenvironment{resultheading}[1]{%
+  \setbeamertemplate{section in head/foot}{#1}%
+  \setbeamertemplate{subsection in head/foot}{Résultats}%
+}{}
+
 \begin{document}
 
 \begin{frame}
@@ -23,6 +28,33 @@
 \end{frame}
 
 \section{Modélisation}
+
+\begin{frame}{Version simplifiée du problème}
+  \centering
+  \large \(k\) créneaux ordonnés \quad\(\cdot\)\quad 1 créneau par examen
+
+  \vspace{1.2em}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \textbf{Contrainte dure}
+
+      \medskip
+      Un étudiant passe au plus\\un examen par créneau.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \textbf{Préférence}
+
+      \medskip
+      Espacer les examens\\d'un même étudiant.
+    \end{column}
+  \end{columns}
+
+  \vspace{1.2em}
+  \small Salles, capacités et durées réelles laissées hors du modèle.
+  \note{Dans le problème réel, il faut tenir compte des horaires, des durées et des salles. Nous travaillons sur une liste fixe de créneaux connus et sur les inscriptions des étudiants. Chaque examen est placé dans un créneau. Plusieurs examens peuvent partager un créneau si leurs étudiants sont différents. Une fois l'affectation valide, nous préférons des intervalles plus longs entre les examens successifs d'un étudiant. La matrice de conflits de la diapositive suivante traduit la contrainte dure à partir des inscriptions.}
+\end{frame}
 
 \begin{frame}{Matrice de conflits}
   \begin{columns}[c,onlytextwidth]
@@ -241,6 +273,7 @@
 
 \section{Résultats}
 
+\begin{resultheading}{Méthode gloutonne}
 \begin{frame}{Le compromis sur 50 examens}
   \centering
   \small 20 instances synthétiques \enspace\textbullet\enspace 6 créneaux
@@ -259,7 +292,9 @@
   \footnotesize \textsuperscript{*} Cinq instances résolues par les deux variantes.
   \note{Au total, nous avons comparé les méthodes sur soixante instances synthétiques. Le choix guidé par la pénalité améliore le score moyen sur les instances communes des trois groupes, avec un temps médian supérieur. Le groupe de cinquante examens rend le compromis visible. Le score baisse sur les cas communs, mais la méthode termine moins souvent. Comme la taille, le nombre de créneaux et les inscriptions varient ensemble, ces résultats ne permettent pas d'isoler l'effet de la taille.}
 \end{frame}
+\end{resultheading}
 
+\begin{resultheading}{Retour arrière}
 \begin{frame}{Trouver une solution ou prouver qu'il n'y en a pas}
   \centering
   \small 20 instances synthétiques de 50 examens
@@ -279,6 +314,7 @@
   \footnotesize Retour arrière \(\Rightarrow\) \quad Complexité temporelle : \(O(k^n)\) nœuds \qquad Complexité spatiale : \(O(nk)\)
   \note{Avec six créneaux, la recherche résout les vingt instances, y compris les neuf où la méthode gloutonne se bloque. Le plus souvent, elle n'a besoin que d'un nœud par examen, donc aucun retour arrière. Avec un créneau de moins, elle prouve que dix-neuf instances n'ont aucune solution. Mais cette preuve coûte cher : il faut explorer tout l'arbre, et le nombre médian de nœuds passe de cinquante à plus de trois mille. Dans le pire cas, le coût est exponentiel, car le problème est NP-complet. La recherche garantit la validité, pas la qualité : pour réduire la pénalité, on passe au recuit simulé.}
 \end{frame}
+\end{resultheading}
 \section{Recuit simulé}
 
 \begin{frame}{Deux mouvements qui gardent la validité}
@@ -358,6 +394,7 @@
   \note{Avec seulement quatre créneaux, presque chaque examen a un voisin de conflit dans tous les autres créneaux. Le déplacement d'un examen est alors impossible, et le recuit reste bloqué sur l'état de départ. L'échange de deux créneaux entiers ne crée jamais de conflit, mais il change les écarts entre les examens des étudiants. Il débloque la recherche et réduit la pénalité.}
 \end{frame}
 
+\begin{resultheading}{Recuit simulé}
 \begin{frame}{Résultats sur 60 instances}
   \centering
   \small Départ = retour arrière \enspace\textbullet\enspace 20 instances par ligne \enspace\textbullet\enspace graine 0
@@ -378,23 +415,65 @@
   \textsuperscript{*} Moyenne sur les instances résolues par le glouton B (19, 7 et 20).
   \note{Le recuit améliore le point de départ dans les trois groupes, et le gain augmente avec le nombre de créneaux : avec plus de créneaux libres, plus d'examens peuvent bouger. Sa pénalité moyenne est inférieure à celle du glouton guidé par la pénalité, même si cette comparaison n'est pas appariée. Le résultat varie peu avec la graine. Le prix est le temps : jusqu'à 1,2 seconde, contre moins de vingt millisecondes pour les méthodes constructives. Les paramètres sont choisis de manière empirique et l'optimalité n'est pas garantie.}
 \end{frame}
+\end{resultheading}
+
+\section{Visualisation}
+
+\begin{frame}{Visualisation et démonstration}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \textbf{Jouer}
+
+      \medskip
+      Glisser-déposer
+
+      \smallskip
+      \small Conflits et pénalité
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \textbf{Algorithme pas à pas}
+
+      \medskip
+      Suivre les affectations
+
+      \smallskip
+      \small Impasse et retour arrière
+    \end{column}
+  \end{columns}
+
+  \vspace{1.4em}
+  \centering
+  \href{http://127.0.0.1:8000}{\beamerbutton{Ouvrir la démo}}
+  \note{Démarrer le serveur avant la présentation. Dans Jouer, placer A et B au même créneau pour afficher le conflit, puis charger le planning de référence. Dans Algorithme pas à pas, ouvrir l'instance à sept examens et montrer le domaine vide de G, puis le retour jusqu'à B.}
+\end{frame}
 
 \section{Bilan}
 
 \begin{frame}{Trois méthodes complémentaires}
   \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.5}
   \begin{tabular}{lccc}
     & \textbf{Glouton} & \textbf{Retour arrière} & \textbf{Recuit simulé} \\
     \hline
-    Solution valide & peut se bloquer & toujours (ou preuve) & requise au départ \\
-    Pénalité & réduite (variante B) & non optimisée & \(\mathbf{-36{,}4\,\%}\) (100 ex.) \\
-    Coût & \(< 20\) ms & \(O(k^n)\) au pire & \(0{,}15\)--\(1{,}2\) s
+    Faisabilité & Peut se bloquer & Solution, preuve ou limite & Solution requise au départ \\
+    Pénalité & réduite (variante B) & non optimisée & \(-36{,}4\,\%\) (100 ex.) \\
+    Temps au pire & \(O(P+n^3+nkC)\) & \(O(P+n^2 k^n)\) & \(O(P+IC)\)
   \end{tabular}
 
-  \vspace{1.2em}
+  \vspace{0.7em}
+  \footnotesize \(n\) examens, \(k\) créneaux (\(2\leq k\leq n\) dans nos expériences), \(I\) itérations du recuit
+
+  \smallskip
+  \footnotesize \(P\) coût de préparation, \(C\) coût du calcul d'une pénalité.
+  Le terme \(nkC\) concerne le glouton B.
+
+  \vspace{0.7em}
   \small Retour arrière pour \textbf{trouver}, recuit simulé pour \textbf{améliorer}.
-  \note{Pour conclure : la méthode gloutonne est rapide, mais elle peut se bloquer sans savoir si une solution existe. Le retour arrière trouve toujours une solution valide ou prouve qu'il n'y en a pas, mais il n'optimise pas la pénalité et peut coûter un temps exponentiel. Le recuit simulé part de cette solution valide et réduit la pénalité, jusqu'à trente-six pour cent sur cent examens, au prix d'un temps plus long et sans garantie d'optimalité. Les méthodes se complètent.}
+  \note{On compare des bornes en temps pour le code utilisé, avec au moins deux créneaux et au plus autant de créneaux que d'examens. Le coût P comprend notamment la construction de la matrice de conflits et le parcours initial des inscriptions. Pour le glouton, la recherche des placements est bornée par \(O(n^2(n+k))\), donc par \(O(n^3)\) dans nos expériences. La variante B peut en plus évaluer jusqu'à \(nk\) placements, pour un coût maximal \(C\) par placement. Pour le retour arrière, on borne le nombre de nœuds par \(O(k^n)\) et le travail par nœud par \(O(n^2+k\log k)\), donc \(O(n^2)\) dans nos expériences. Pour le recuit, la construction d'un voisin coûte \(O(n+k)\) et son évaluation coûte au plus \(C\). Le calcul de la pénalité parcourt au moins les examens et leurs inscriptions. Il absorbe donc le coût \(O(n+k)\), d'où \(O(P+IC)\) pour \(I\geq 1\). Le coût d'obtention de la solution de départ est celui du retour arrière. Si on évalue toute la chaîne, on additionne les deux coûts.}
 \end{frame}
 \begin{frame}
   \centering

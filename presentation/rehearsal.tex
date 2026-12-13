@@ -1,0 +1,144 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{}
+\usepackage[margin=19mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\emergencystretch=1em
+
+\newcommand{\diapo}[5]{%
+  \par\medskip
+  \textbf{#1. #2}\par
+  {\small #3 \quad \textbf{#4} \quad (#5)}\par\smallskip
+}
+
+\begin{document}
+
+{\LARGE\bfseries University Exam Timetabling\par}
+\smallskip
+{\large Texte de répétition \quad INF444 Intelligence Artificielle\par}
+\medskip
+\textbf{Durée cible \quad 9 min 05 s} \hfill \textbf{Marge \quad 55 s}
+
+\smallskip
+Les durées incluent les passages de parole et les changements de diapositive.
+Le texte sert à la répétition. Le jour de la présentation, parler à partir de la diapositive.
+
+\medskip
+{\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Intervenant & Diapositives & Durée \\
+\midrule
+Muhammed Ali Karslı (Mali) & 1--6, 10, 17--19 & 3 min 20 s \\
+Ayşe Selen Göğüş (Selen) & 7--9, 11 & 1 min 45 s \\
+Resul Sanberk Kalko (Sanberk) & 12--15 & 1 min 45 s \\
+Kylian Gousselot (Kylian) & 16 (démo comprise) & 2 min 15 s \\
+\bottomrule
+\end{tabular}\par}
+
+\diapo{1}{Titre}{Mali}{15 s}{0:00--0:15}
+Bonjour à toutes et à tous. Notre projet porte sur la planification des examens universitaires. Nous cherchons à construire un emploi du temps sans conflit et à laisser, si possible, des pauses entre les examens de chaque étudiant.
+
+\diapo{2}{Plan}{Mali}{10 s}{0:15--0:25}
+Nous allons partir du modèle, expliquer les trois méthodes et comparer leurs résultats. Kylian vous montrera ensuite la démonstration.
+
+\diapo{3}{Version simplifiée du problème}{Mali}{25 s}{0:25--0:50}
+Nous connaissons les inscriptions et nous fixons le nombre de créneaux. Chaque examen occupe un créneau. Plusieurs examens peuvent partager un créneau si aucun étudiant ne passe les deux en même temps. Nous laissons la gestion des salles, leur capacité et les durées réelles hors du modèle.
+
+\diapo{4}{Matrice de conflits}{Mali}{30 s}{0:50--1:20}
+À gauche, chaque ligne donne les examens d'un étudiant. Les étudiants un et deux passent A et B, donc la case A--B vaut deux. Un seul étudiant en commun suffit à interdire le même créneau. A et C, par exemple, peuvent partager un créneau puisque leur case vaut zéro.
+
+\diapo{5}{Quel créneau pour C ?}{Mali}{25 s}{1:20--1:45}
+On choisit d'abord l'examen qui a le moins de créneaux possibles. Ici, B est déjà en un. Placer C en deux coûte un point. En trois, il reste un créneau libre et le coût tombe à un demi. La variante A choisit deux, la variante B choisit trois.
+
+\diapo{6}{Deux emplois du temps valides}{Mali}{25 s}{1:45--2:10}
+Les deux plannings sont valides. En haut, les quatre étudiants passent leurs examens d'affilée, donc la pénalité totale est quatre. En bas, chacun a un créneau libre, donc elle vaut deux. Selen va montrer ce qui se passe lorsqu'un choix glouton empêche de terminer.
+
+\newpage
+\diapo{7}{Une deuxième instance}{Selen}{15 s}{2:10--2:25}
+Passons à sept examens et trois créneaux. Chaque arête relie deux examens en conflit. Le triangle formé par E, F et G impose trois créneaux distincts à ces examens.
+
+\diapo{8}{Retour arrière avec vérification en avant}{Selen}{30 s}{2:25--2:55}
+Pour chaque examen non placé, on garde l'ensemble des créneaux encore possibles. Quand on place A en un, on retire le un à ses voisins C, E et F. Si un examen se retrouve sans créneau, on abandonne la branche, on rétablit les possibilités supprimées et on essaie un autre choix.
+
+\diapo{9}{Pourquoi la méthode gloutonne se bloque}{Selen}{30 s}{2:55--3:25}
+Avec A et B dans le créneau un, E, F et G ne disposent plus que de deux créneaux. On finit alors par vider le domaine de G. Le glouton s'arrête. Le retour arrière remonte jusqu'à B et l'essaie en trois. Cette branche donne une solution. Mali, que donne le glouton sur nos instances de test ?
+
+\diapo{10}{Le compromis sur 50 examens}{Mali}{25 s}{3:25--3:50}
+Sur vingt instances à cinquante examens et six créneaux, A termine onze fois, contre sept pour B. Sur les cinq instances que les deux résolvent, B obtient une pénalité moyenne plus faible. On gagne donc en qualité sur ces cas, avec moins de plannings valides sur l'ensemble du groupe. Selen reprend la comparaison avec le retour arrière.
+
+\diapo{11}{Trouver une solution ou prouver qu'il n'y en a pas}{Selen}{30 s}{3:50--4:20}
+Avec six créneaux, le retour arrière résout les vingt instances. Lorsqu'on en retire un, il trouve une solution et prouve que les dix-neuf autres sont infaisables. Le nombre médian d'affectations essayées passe de cinquante à plus de trois mille. Si le budget est épuisé, la faisabilité reste inconnue. Sanberk va améliorer les plannings que nous avons trouvés.
+
+\newpage
+\diapo{12}{Deux mouvements qui gardent la validité}{Sanberk}{25 s}{4:20--4:45}
+Le recuit part d'un planning valide trouvé par retour arrière. On peut déplacer un examen vers un créneau où il ne crée pas de conflit, ou échanger deux créneaux entiers. Les examens qui étaient dans des créneaux distincts le restent après l'échange. Chaque mouvement proposé conserve donc la validité.
+
+\diapo{13}{Accepter parfois un moins bon successeur}{Sanberk}{30 s}{4:45--5:15}
+Un mouvement qui améliore ou conserve le score est accepté. Pour une dégradation, la température détermine la probabilité d'acceptation. Dans cet exemple, le même déplacement est accepté environ huit fois sur dix au début, mais presque jamais à basse température. Cela aide à quitter un minimum local. On garde le meilleur emploi du temps rencontré.
+
+\diapo{14}{Pourquoi échanger des créneaux ?}{Sanberk}{20 s}{5:15--5:35}
+Dans cet exemple à vingt examens, le recuit se bloque avec les déplacements seuls. En échangeant des créneaux entiers, on conserve les séparations nécessaires tout en modifiant les intervalles. La pénalité descend alors de 78,25 à 74,25.
+
+\diapo{15}{Résultats sur 60 instances}{Sanberk}{30 s}{5:35--6:05}
+Regardons le groupe de cinquante examens. Sur les mêmes vingt plannings, la pénalité moyenne passe d'environ 149 à 132 après le recuit. La colonne Glouton B porte seulement sur les cas résolus par cette variante. Notre comparaison principale est celle du départ et de l'arrivée du recuit sur les mêmes instances. Passons à la démo avec Kylian.
+
+\diapo{16}{Visualisation et démonstration}{Kylian}{2 min 15 s}{6:05--8:20}
+{\small\textit{Avant la présentation, depuis la racine du dépôt, lancer
+\texttt{python demo/server.py}. Ouvrir \url{http://127.0.0.1:8000}
+dans le navigateur et préparer les exemples à quatre et sept examens.}\par}
+
+\medskip
+\textbf{15 s \enspace Présenter l'interface et basculer vers le navigateur.}\par
+L'interface permet de placer des examens à la main et de suivre les décisions des algorithmes. Elle utilise le même validateur et le même score que nos expériences.
+
+\smallskip
+\textbf{45 s \enspace En mode « Jouer », placer A et B au même créneau, puis charger le planning de référence.}\par
+Ici, A et B partagent deux étudiants. L'interface signale le conflit. Je charge maintenant le planning de référence. Il est valide et sa pénalité est de deux.
+
+\smallskip
+\textbf{1 min \enspace En mode « Algorithme pas à pas », lancer le retour arrière sur sept examens. Montrer le domaine vide de G, puis le retour jusqu'à B.}\par
+Sur le deuxième exemple, G n'a plus aucun créneau possible. Regardez les créneaux qui réapparaissent lorsque le solveur annule ses choix. En changeant le créneau de B, il peut terminer le planning.
+
+\smallskip
+\textbf{15 s \enspace Revenir au PDF et passer la parole.}\par
+On voit la différence entre une construction qui s'arrête et une recherche qui peut revenir sur ses choix. Mali va résumer le rôle de chaque méthode.
+
+\smallskip
+{\small\textit{Si le clic tarde, montrer le conflit et le planning chargé, puis revenir au PDF.}}
+
+\newpage
+\diapo{17}{Trois méthodes complémentaires}{Mali}{35 s}{8:20--8:55}
+Le glouton construit rapidement un planning, avec un risque de blocage. Le retour arrière explore d'autres possibilités. Son coût peut augmenter très vite quand il faut examiner beaucoup de branches. Une fois qu'on dispose d'un planning valide, le recuit utilise ses itérations pour réduire la pénalité. Nos résultats décrivent les instances synthétiques que nous avons testées.
+
+\diapo{18}{Questions ?}{Mali}{5 s}{8:55--9:00}
+Nous sommes prêts à répondre à vos questions.
+
+\diapo{19}{Merci pour votre attention !}{Mali}{5 s}{9:00--9:05}
+Merci pour votre attention.
+
+\bigskip
+{\large\bfseries Questions à préparer\par}
+
+\medskip
+\textbf{Pourquoi le recuit ne construit-il pas le planning à partir de zéro ?}\par
+Dans notre implémentation, les mouvements modifient un planning complet et conservent sa validité.
+Le retour arrière résout les conflits pendant la construction. Le recuit améliore ensuite l'espacement.
+
+\medskip
+\textbf{Pourquoi la pénalité de B vaut-elle 130,30 dans un tableau et 132,41 dans l'autre ?}\par
+Le premier score est la moyenne sur les cinq cas résolus par les deux variantes gloutonnes.
+Le second est la moyenne sur les sept cas résolus par B, indépendamment du résultat de A.
+Sur ces mêmes sept cas, la moyenne du recuit vaut 125,97.
+
+\medskip
+\textbf{Que représentent les termes du coût sur la dernière diapositive ?}\par
+\(P\) représente la préparation, notamment la matrice de conflits. \(C\) est le coût du calcul
+d'une pénalité et \(I\) le nombre d'itérations du recuit. Pour les expériences, \(2\leq k\leq n\).
+Le glouton réévalue les examens restants et la variante B évalue aussi des placements candidats.
+Le retour arrière peut explorer un arbre exponentiel. Le recuit évalue au plus un voisin par
+itération une fois le planning de départ connu.
+
+\end{document}
